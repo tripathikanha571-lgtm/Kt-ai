@@ -5,40 +5,78 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KT AI - Sir Kanha Tripathi</title>
 <style>
-body{font-family:Arial;background:#0f172a;color:#fff;margin:0;text-align:center}
-h1{margin:15px 0 5px}
-.robot{font-size:110px;margin:10px}
-#box{background:#1e293b;height:280px;margin:15px;border-radius:15px;padding:12px;overflow:auto;text-align:left}
-.msg{background:#334155;margin:8px 0;padding:10px;border-radius:10px}
-input{width:68%;padding:14px;border-radius:10px;border:0;font-size:16px}
-button{padding:14px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-size:16px}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;color:#fff;height:100dvh;background:url('IMG-20261226-WA0000.webp') center top/cover no-repeat;overflow:hidden}
+.panel{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(5,15,35,.90);border:1px solid #38bdf8;border-radius:20px;padding:12px}
+#box{height:150px;overflow:auto}
+.msg{background:rgba(255,255,255,.14);margin:7px 0;padding:9px;border-radius:12px;line-height:1.4}
+.row{display:flex;gap:8px;margin-top:10px}
+input{flex:1;padding:14px;border-radius:25px;border:0;font-size:16px}
+button{width:52px;height:52px;border:0;border-radius:50%;background:#2563eb;color:#fff;font-size:20px}
+.mic{background:#dc2626}
 </style>
 </head>
 <body>
-<h1>🤖 KT AI</h1>
-<p>Created by <b>Sir Kanha Tripathi</b></p>
-<div class="robot">👩‍🤖</div>
-<div id="box"><div class="msg">Namaste! Main KT AI hoon. Mujhe Sir Kanha Tripathi ne banaya hai.</div></div>
-<input id="q" placeholder="Sawal likho...">
-<button onclick="send()">Send</button>
-<button onclick="mic()">🎤</button>
+
+<div class="panel">
+<div id="box">
+<div class="msg"><b>KT AI:</b> Hello! Main KT AI hoon. Mujhe Sir Kanha Tripathi ne banaya hai. Kuch bhi poochho, main ladki ki awaaz me bol ke jawab dungi.</div>
+</div>
+<div class="row">
+<input id="q" placeholder="Type your message...">
+<button class="mic" onclick="mic()">🎤</button>
+<button onclick="send()">➤</button>
+</div>
+</div>
+
 <script>
-function bolo(t){let u=new SpeechSynthesisUtterance(t);u.lang='hi-IN';speechSynthesis.speak(u)}
-function jawab(q){
- q=q.toLowerCase();
- if(q.includes('kisne banaya')||q.includes('creator')||q.includes('banaya')) return 'Mujhe Sir Kanha Tripathi ne banaya hai.';
- if(q.includes('naam')) return 'Mera naam KT AI hai.';
- return 'Main abhi seekh rahi hoon. Jald hi main har engineering doubt ka jawab dungi.';
+function bolo(t){
+ speechSynthesis.cancel();
+ let u=new SpeechSynthesisUtterance(t);
+ u.lang='hi-IN';
+ u.pitch=1.3;
+ u.rate=0.95;
+ let v=speechSynthesis.getVoices();
+ let ladki=v.find(x=>/female|zira|heera|priya|kajal|hindi/i.test(x.name+' '+x.lang));
+ if(ladki) u.voice=ladki;
+ speechSynthesis.speak(u);
 }
-function send(){
- let q=document.getElementById('q').value; if(!q)return;
- let a=jawab(q);
- document.getElementById('box').innerHTML+=`<div class="msg"><b>Tum:</b> ${q}</div><div class="msg"><b>KT AI:</b> ${a}</div>`;
- document.getElementById('q').value=''; bolo(a);
+speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+
+async function send(){
+ let q=document.getElementById('q').value.trim();
+ if(!q)return;
+ let box=document.getElementById('box');
+ box.innerHTML+=`<div class="msg"><b>Tum:</b> ${q}</div><div class="msg" id="wait">KT AI soch rahi hai...</div>`;
+ document.getElementById('q').value='';
+ box.scrollTop=box.scrollHeight;
+ let a='';
+ if(/kisne banaya|creator|created|malik|owner/i.test(q)){
+  a='Mujhe Sir Kanha Tripathi ne banaya hai.';
+ }else{
+  try{
+   let p='Tum KT AI ho, ek ladki robot assistant. Engineering students ki dost ho. Tumhe Sir Kanha Tripathi ne banaya hai. Hindi me chhota, asaan aur dost jaisa jawab do. Sawal: '+q;
+   let r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(p));
+   a=await r.text();
+  }catch(e){
+   a='Internet slow hai, ek baar phir poochho.';
+  }
+ }
+ document.getElementById('wait').innerHTML='<b>KT AI:</b> '+a;
+ box.scrollTop=box.scrollHeight;
+ bolo(a);
 }
+
 function mic(){
- let r=new (window.SpeechRecognition||window.webkitSpeechRecognition)();
- r.lang='hi-IN'; r.onresult=e=>{document.getElementById('q').value=e.results[0][0].transcript;send()}; r.start();
+ let R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!R){alert('Mic Chrome browser me chalega');return;}
+ let r=new R();
+ r.lang='hi-IN';
+ r.onresult=e=>{
+  document.getElementById('q').value=e.results[0][0].transcript;
+  send();
+ };
+ r.start();
 }
 </script>
 </body>
