@@ -6,10 +6,15 @@
 <title>KT AI - Sir Kanha Tripathi</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;color:#fff;height:100dvh;background:url('IMG-20261226-WA0000.webp') center top/cover no-repeat;overflow:hidden}
-.panel{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(5,15,35,.90);border:1px solid #38bdf8;border-radius:20px;padding:12px}
+body{margin:0;font-family:Arial;color:#fff;height:100dvh;overflow:hidden;background:#020617}
+#bg{position:fixed;inset:-20px;background:url('IMG-20261226-WA0000.webp') center top/cover no-repeat;animation:saans 4s ease-in-out infinite}
+@keyframes saans{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.04) translateY(-8px)}}
+body.bolrahi #bg{animation:bolna .35s ease-in-out infinite alternate;filter:brightness(1.15)}
+@keyframes bolna{from{transform:scale(1.04)}to{transform:scale(1.07) translateY(-4px)}}
+.panel{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(5,15,35,.90);border:1px solid #38bdf8;border-radius:20px;padding:12px;transition:.3s}
+body.bolrahi .panel{box-shadow:0 0 25px #38bdf8}
 #box{height:140px;overflow:auto}
-.msg{background:rgba(255,255,255,.14);margin:7px 0;padding:9px;border-radius:12px;line-height:1.4}
+.msg{background:rgba(255,255,255,.14);margin:7px 0;padding:9px;border-radius:12px;line-height:1.5}
 .row{display:flex;gap:8px;margin-top:10px}
 input{flex:1;padding:14px;border-radius:25px;border:0;font-size:16px;min-width:0}
 button{width:50px;height:50px;border:0;border-radius:50%;background:#2563eb;color:#fff;font-size:19px;flex:none}
@@ -17,13 +22,14 @@ button{width:50px;height:50px;border:0;border-radius:50%;background:#2563eb;colo
 </style>
 </head>
 <body>
+<div id="bg"></div>
 <div class="panel">
 <div id="box">
-<div class="msg"><b>KT AI:</b> Hello! Main KT AI hoon. Mujhe Sir Kanha Tripathi ne banaya hai.</div>
+<div class="msg"><b>KT AI:</b> हेलो! मैं KT AI हूँ। मुझे सर कान्हा त्रिपाठी ने बनाया है।</div>
 </div>
 <div class="row">
 <input id="q" placeholder="Type your message...">
-<button class="spk" onclick="bolo('Hello Sir Kanha Tripathi, main KT AI hoon.')">🔊</button>
+<button class="spk" onclick="bolo('हेलो सर कान्हा त्रिपाठी, मैं KT AI हूँ।')">🔊</button>
 <button class="mic" onclick="mic()">🎤</button>
 <button onclick="send()">➤</button>
 </div>
@@ -31,43 +37,54 @@ button{width:50px;height:50px;border:0;border-radius:50%;background:#2563eb;colo
 <script>
 let awaaz=null;
 function saafKaro(t){return t.replace(/[*#`_]/g,'').replace(/\s+/g,' ').trim();}
+function rukGayi(){document.body.classList.remove('bolrahi');}
 function phoneAwaaz(t){
  speechSynthesis.cancel();
  let u=new SpeechSynthesisUtterance(t);
- u.lang='hi-IN';u.pitch=1.6;u.rate=0.92;u.volume=1;
+ u.lang='hi-IN';u.pitch=1.5;u.rate=0.95;u.volume=1;
  let v=speechSynthesis.getVoices();
  let ladki=v.find(x=>/female|zira|heera|priya|kajal/i.test(x.name))||v.find(x=>/hi/i.test(x.lang));
  if(ladki)u.voice=ladki;
+ u.onend=rukGayi;u.onerror=rukGayi;
+ document.body.classList.add('bolrahi');
  speechSynthesis.speak(u);
 }
 function bolo(t){
  let saaf=saafKaro(t).slice(0,180);
  if(awaaz)awaaz.pause();
  awaaz=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=hi&q='+encodeURIComponent(saaf));
+ awaaz.onplay=()=>document.body.classList.add('bolrahi');
+ awaaz.onended=rukGayi;
  awaaz.onerror=()=>phoneAwaaz(saaf);
  let p=awaaz.play();
  if(p)p.catch(()=>phoneAwaaz(saaf));
 }
 speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+function creatorSawal(q){
+ let s=q.toLowerCase();
+ return /banaya|banai|bnaya|banaya hai|creator|created|malik|owner|maker|developer/.test(s)
+ || /बनाया|बनाई|बनाए|निर्माता|मालिक|बनाने वाला|किसने बन/.test(q);
+}
 async function send(){
  let q=document.getElementById('q').value.trim();
  if(!q)return;
  let box=document.getElementById('box');
- box.innerHTML+=`<div class="msg"><b>Tum:</b> ${q}</div><div class="msg" id="wait">KT AI soch rahi hai...</div>`;
+ box.innerHTML+=`<div class="msg"><b>Tum:</b> ${q}</div><div class="msg" id="wait">KT AI सोच रही है...</div>`;
  document.getElementById('q').value='';
  box.scrollTop=box.scrollHeight;
- let chhota=q.toLowerCase().replace(/[!?.]/g,'').trim();
+ let chhota=q.toLowerCase().replace(/[!?.।]/g,'').trim();
  let a='';
- if(['hi','hii','hello','hey','namaste','namaskar'].includes(chhota)){
-  a='Hello! Main KT AI hoon, tumhari friendly AI teacher. Mujhe Sir Kanha Tripathi ne banaya hai. Batao, aaj kya seekhna hai?';
- }else if(/kisne banaya|creator|created|malik|owner/i.test(q)){
-  a='Mujhe Sir Kanha Tripathi ne banaya hai.';
+ if(['hi','hii','hello','hey','namaste','namaskar','हाय','हेलो','नमस्ते'].includes(chhota)){
+  a='हेलो! मैं KT AI हूँ, तुम्हारी दोस्त और टीचर। मुझे सर कान्हा त्रिपाठी ने बनाया है। बताओ, आज क्या सीखना है?';
+ }else if(creatorSawal(q)){
+  a='मुझे सर कान्हा त्रिपाठी ने बनाया है। वही मेरे मालिक और बनाने वाले हैं।';
  }else{
   try{
-   let p='Tum KT AI ho, ek ladki robot assistant. Tumhe Sir Kanha Tripathi ne banaya hai. Hindi me sirf 2-3 chhoti line me jawab do. Star ya bold bilkul mat use karo. Sawal: '+q;
-   let r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(p));
+   let p='तुम KT AI हो। तुम्हें सिर्फ सर कान्हा त्रिपाठी ने बनाया है, कोई और नहीं। देवनागरी हिंदी में सिर्फ 2 छोटी लाइन में जवाब दो। सवाल: '+q;
+   let r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(p)+'?model=openai-fast');
    a=saafKaro(await r.text());
-  }catch(e){a='Internet slow hai, ek baar phir poochho.';}
+   if(/बनाया|निर्माता/.test(a)&&!/कान्हा/.test(a))a='मुझे सर कान्हा त्रिपाठी ने बनाया है।';
+  }catch(e){a='इंटरनेट धीमा है, एक बार फिर पूछो।';}
  }
  document.getElementById('wait').innerHTML='<b>KT AI:</b> '+a;
  box.scrollTop=box.scrollHeight;
