@@ -10,24 +10,30 @@ body{margin:0;font-family:Arial;color:#fff;height:100dvh;overflow:hidden;backgro
 #bg{position:fixed;inset:0;background:url('IMG-20261226-WA0000.webp') center top/cover no-repeat;transform-origin:50% 32%}
 body.bolrahi #bg{animation:bolna .28s ease-in-out infinite alternate;filter:brightness(1.12)}
 @keyframes bolna{from{transform:scale(1.01)}to{transform:scale(1.045) translateY(-5px)}}
-#lang{position:absolute;top:70px;right:10px;z-index:5;padding:10px;border-radius:20px;border:1px solid #38bdf8;background:rgba(5,15,35,.9);color:#fff;font-size:15px}
+.top{position:absolute;top:64px;left:8px;right:8px;z-index:5;display:flex;gap:6px}
+.top select{flex:1;min-width:0;padding:9px;border-radius:20px;border:1px solid #38bdf8;background:rgba(5,15,35,.92);color:#fff;font-size:14px}
+.top button{width:44px;height:44px;border-radius:50%;border:1px solid #38bdf8;background:rgba(5,15,35,.92);color:#fff;font-size:18px;flex:none}
 .panel{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(5,15,35,.92);border:1px solid #38bdf8;border-radius:20px;padding:12px}
 body.bolrahi .panel{box-shadow:0 0 30px #38bdf8}
-#box{height:260px;overflow:auto}
+#box{height:250px;overflow:auto}
 .msg{background:rgba(255,255,255,.14);margin:7px 0;padding:10px;border-radius:12px;line-height:1.5;font-size:16px}
 .row{display:flex;gap:8px;margin-top:10px}
 input{flex:1;padding:14px;border-radius:25px;border:0;font-size:16px;min-width:0}
-button{width:50px;height:50px;border:0;border-radius:50%;background:#2563eb;color:#fff;font-size:19px;flex:none}
+.row button{width:50px;height:50px;border:0;border-radius:50%;background:#2563eb;color:#fff;font-size:19px;flex:none}
 .mic{background:#dc2626}.spk{background:#16a34a}
 </style>
 </head>
 <body>
 <div id="bg"></div>
-<select id="lang" onchange="localStorage.ktlang=this.value">
+<div class="top">
+<select id="model" onchange="localStorage.ktmodel=this.value"></select>
+<button onclick="keyDalo()" title="API Key">🔑</button>
+<select id="lang" onchange="localStorage.ktlang=this.value" style="flex:0 0 105px">
 <option value="hindi">हिंदी</option>
 <option value="hinglish">Hinglish</option>
 <option value="english">English</option>
 </select>
+</div>
 <div class="panel">
 <div id="box"></div>
 <div class="row">
@@ -38,8 +44,33 @@ button{width:50px;height:50px;border:0;border-radius:50%;background:#2563eb;colo
 </div>
 </div>
 <script>
+const MODELS=[
+ {id:'llama',naam:'🦙 Llama 3.3 70B (Free)',url:'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions',model:'Meta-Llama-3_3-70B-Instruct',key:false},
+ {id:'auto',naam:'⚡ Auto Fast (Free)',url:'https://flm.stonech.at/v1/chat/completions',model:'auto',key:false},
+ {id:'freeai',naam:'🤖 Free-AI (Free)',url:'https://api.apisfreellm.com/v1/chat/completions',model:'free-ai',key:false},
+ {id:'muse',naam:'✨ Muse Spark 1.3 🔑',url:'https://api.meta.ai/v1/chat/completions',model:'muse-spark-1.3',key:true},
+ {id:'gemini',naam:'💎 Gemini 2.5 Flash 🔑',url:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',model:'gemini-2.5-flash',key:true},
+ {id:'groq',naam:'🚀 Groq Llama 70B 🔑',url:'https://api.groq.com/openai/v1/chat/completions',model:'llama-3.3-70b-versatile',key:true},
+ {id:'deepseek',naam:'🐋 DeepSeek 🔑',url:'https://api.deepseek.com/chat/completions',model:'deepseek-chat',key:true},
+ {id:'qwen',naam:'🌐 Qwen / OpenRouter 🔑',url:'https://openrouter.ai/api/v1/chat/completions',model:'qwen/qwen3-235b-a22b:free',key:true},
+ {id:'mistral',naam:'🌪️ Mistral 🔑',url:'https://api.mistral.ai/v1/chat/completions',model:'mistral-small-latest',key:true},
+ {id:'cerebras',naam:'🧠 Cerebras Llama 🔑',url:'https://api.cerebras.ai/v1/chat/completions',model:'llama-3.3-70b',key:true}
+];
+let sel=document.getElementById('model');
+MODELS.forEach(m=>{let o=document.createElement('option');o.value=m.id;o.textContent=m.naam;sel.appendChild(o);});
+sel.value=localStorage.ktmodel||'llama';
 document.getElementById('lang').value=localStorage.ktlang||'hinglish';
+function M(){return MODELS.find(m=>m.id==sel.value)||MODELS[0];}
 function L(){return document.getElementById('lang').value;}
+function keyDalo(){
+ let m=M();
+ if(!m.key){alert(m.naam+' free hai, key nahi chahiye');return;}
+ let purani=localStorage['key_'+m.id]||'';
+ let k=prompt(m.naam+' ki API key dalo.\nKey sirf tumhare phone me save hogi.\nKhali chhod ke OK karne se key delete ho jayegi.',purani);
+ if(k===null)return;
+ if(k.trim()){localStorage['key_'+m.id]=k.trim();alert('Key save ho gayi ✅');}
+ else{delete localStorage['key_'+m.id];alert('Key delete ho gayi');}
+}
 function intro(){
  if(L()=='english')return 'Hello! I am KT AI, your friendly teacher. What do you want to learn today?';
  if(L()=='hinglish')return 'Hello! Main KT AI hoon, tumhari dost aur teacher. Batao, aaj kya seekhna hai?';
@@ -51,9 +82,9 @@ function creatorJawab(){
  return 'मुझे सर कान्हा त्रिपाठी ने बनाया है। वही मेरे मालिक और बनाने वाले हैं।';
 }
 function busyJawab(){
- if(L()=='english')return 'Sorry, my server is busy right now. Please ask again after 10 seconds.';
- if(L()=='hinglish')return 'Sorry, mera server abhi busy hai. 10 second baad phir poochho.';
- return 'माफ़ करना, मेरा सर्वर अभी व्यस्त है। 10 सेकंड बाद फिर पूछो।';
+ if(L()=='english')return 'Sorry, this model is busy or the key is wrong. Please check the key or switch the model.';
+ if(L()=='hinglish')return 'Sorry, ye model busy hai ya key galat hai. Key check karo ya model badal lo.';
+ return 'माफ़ करना, ये मॉडल व्यस्त है या की गलत है। की देखो या मॉडल बदल लो।';
 }
 let awaaz=null,timer=null;
 function saafKaro(t){return t.replace(/[*#`_]/g,'').replace(/\s+/g,' ').trim();}
@@ -62,8 +93,7 @@ function nayaMsg(text){
  let box=document.getElementById('box');
  let el=document.createElement('div');
  el.className='msg';el.textContent=text;
- box.appendChild(el);
- box.scrollTop=box.scrollHeight;
+ box.appendChild(el);box.scrollTop=box.scrollHeight;
  return el;
 }
 function phoneAwaaz(t){
@@ -92,35 +122,35 @@ speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
 function jawabDo(a,el){
  let box=document.getElementById('box');
  if(!el)el=nayaMsg('');
- el.textContent='KT AI: ';
- bolo(a);
+ el.textContent='KT AI: ';bolo(a);
  let shabd=a.split(' '),i=0;
  clearInterval(timer);
  timer=setInterval(()=>{
-  i++;
-  el.textContent='KT AI: '+shabd.slice(0,i).join(' ');
+  i++;el.textContent='KT AI: '+shabd.slice(0,i).join(' ');
   box.scrollTop=box.scrollHeight;
   if(i>=shabd.length){clearInterval(timer);el.textContent='KT AI: '+a;}
- },220);
+ },180);
 }
 function creatorSawal(q){
  let s=q.toLowerCase();
  return /banaya|banai|bnaya|creator|created|malik|owner|maker|developer/.test(s)
  || /बनाया|बनाई|बनाए|निर्माता|मालिक|किसने बन/.test(q);
 }
+async function chatServer(m,p){
+ let h={'Content-Type':'application/json'};
+ let k=localStorage['key_'+m.id];
+ if(m.key&&k)h['Authorization']='Bearer '+k;
+ let r=await fetch(m.url,{method:'POST',headers:h,
+  body:JSON.stringify({model:m.model,messages:[{role:'user',content:p}],max_tokens:600})});
+ let j=await r.json();
+ return saafKaro(j.choices[0].message.content||'');
+}
 async function aiJawab(p){
- let urls=[
-  'https://gen.pollinations.ai/text/'+encodeURIComponent(p),
-  'https://text.pollinations.ai/'+encodeURIComponent(p)+'?model=openai-fast',
-  'https://text.pollinations.ai/'+encodeURIComponent(p)
- ];
- for(let u of urls){
-  try{
-   let r=await fetch(u);
-   let t=saafKaro(await r.text());
-   if(t&&!t.startsWith('{')&&!/SERVICEUNAVAILABLE|status.*503|error/i.test(t))return t;
-  }catch(e){}
-  await new Promise(s=>setTimeout(s,1500));
+ let m=M();
+ if(m.key&&!localStorage['key_'+m.id]){keyDalo();}
+ try{let t=await chatServer(m,p);if(t)return t;}catch(e){}
+ for(let f of MODELS.filter(x=>!x.key&&x.id!=m.id)){
+  try{let t=await chatServer(f,p);if(t)return t;}catch(e){}
  }
  return '';
 }
@@ -136,9 +166,12 @@ async function send(){
   a=intro();
  }else if(creatorSawal(q)){
   a=creatorJawab();
+ }else if(/model|llm/i.test(q)){
+  a='Main abhi '+M().naam.replace(/\(Free\)|🔑/g,'').trim()+' model par chal rahi hoon.';
  }else{
   let bhasha=L()=='english'?'English me':L()=='hinglish'?'Roman Hinglish me':'देवनागरी हिंदी में';
-  let p='तुम KT AI हो, एक लड़की टीचर। अपने बनाने वाले का नाम बिल्कुल मत लो। जवाब '+bhasha+' सिर्फ 2 छोटी लाइन में दो। सवाल: '+q;
+  let lambai=/detail|explain|samjhao|समझाओ|विस्तार/i.test(q)?'6-8 line me details se':'sirf 2-3 chhoti line me';
+  let p='तुम KT AI हो, एक लड़की टीचर। अपने बनाने वाले का नाम बिल्कुल मत लो। जवाब '+bhasha+' '+lambai+' आसान भाषा में दो। सवाल: '+q;
   a=await aiJawab(p);
   if(!a)a=busyJawab();
   a=a.replace(/[^।.!?]*कान्हा[^।.!?]*[।.!?]/g,'').replace(/[^.!?]*Kanha[^.!?]*[.!?]/g,'').trim();
