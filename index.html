@@ -19,17 +19,18 @@ button{width:50px;height:50px;border:0;border-radius:50%;background:#2563eb;colo
 <body>
 <div class="panel">
 <div id="box">
-<div class="msg"><b>KT AI:</b> Hello! Main KT AI hoon. Mujhe Sir Kanha Tripathi ne banaya hai. Pehle 🔊 button dabaa ke meri awaaz test karo.</div>
+<div class="msg"><b>KT AI:</b> Hello! Main KT AI hoon. Mujhe Sir Kanha Tripathi ne banaya hai.</div>
 </div>
 <div class="row">
 <input id="q" placeholder="Type your message...">
-<button class="spk" onclick="bolo('Hello Sir Kanha Tripathi, main KT AI hoon. Meri awaaz aa rahi hai kya?')">🔊</button>
+<button class="spk" onclick="bolo('Hello Sir Kanha Tripathi, main KT AI hoon.')">🔊</button>
 <button class="mic" onclick="mic()">🎤</button>
 <button onclick="send()">➤</button>
 </div>
 </div>
 <script>
 let awaaz=null;
+function saafKaro(t){return t.replace(/[*#`_]/g,'').replace(/\s+/g,' ').trim();}
 function phoneAwaaz(t){
  speechSynthesis.cancel();
  let u=new SpeechSynthesisUtterance(t);
@@ -40,7 +41,7 @@ function phoneAwaaz(t){
  speechSynthesis.speak(u);
 }
 function bolo(t){
- let saaf=t.replace(/[*#`]/g,'').slice(0,180);
+ let saaf=saafKaro(t).slice(0,180);
  if(awaaz)awaaz.pause();
  awaaz=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=hi&q='+encodeURIComponent(saaf));
  awaaz.onerror=()=>phoneAwaaz(saaf);
@@ -55,14 +56,17 @@ async function send(){
  box.innerHTML+=`<div class="msg"><b>Tum:</b> ${q}</div><div class="msg" id="wait">KT AI soch rahi hai...</div>`;
  document.getElementById('q').value='';
  box.scrollTop=box.scrollHeight;
+ let chhota=q.toLowerCase().replace(/[!?.]/g,'').trim();
  let a='';
- if(/kisne banaya|creator|created|malik|owner/i.test(q)){
+ if(['hi','hii','hello','hey','namaste','namaskar'].includes(chhota)){
+  a='Hello! Main KT AI hoon, tumhari friendly AI teacher. Mujhe Sir Kanha Tripathi ne banaya hai. Batao, aaj kya seekhna hai?';
+ }else if(/kisne banaya|creator|created|malik|owner/i.test(q)){
   a='Mujhe Sir Kanha Tripathi ne banaya hai.';
  }else{
   try{
-   let p='Tum KT AI ho, ek ladki robot assistant. Engineering students ki dost ho. Tumhe Sir Kanha Tripathi ne banaya hai. Hindi me sirf 2-3 chhoti line me asaan jawab do. Sawal: '+q;
+   let p='Tum KT AI ho, ek ladki robot assistant. Tumhe Sir Kanha Tripathi ne banaya hai. Hindi me sirf 2-3 chhoti line me jawab do. Star ya bold bilkul mat use karo. Sawal: '+q;
    let r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(p));
-   a=await r.text();
+   a=saafKaro(await r.text());
   }catch(e){a='Internet slow hai, ek baar phir poochho.';}
  }
  document.getElementById('wait').innerHTML='<b>KT AI:</b> '+a;
