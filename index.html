@@ -50,6 +50,11 @@ function creatorJawab(){
  if(L()=='hinglish')return 'Mujhe Sir Kanha Tripathi ne banaya hai. Wahi mere malik hain.';
  return 'मुझे सर कान्हा त्रिपाठी ने बनाया है। वही मेरे मालिक और बनाने वाले हैं।';
 }
+function busyJawab(){
+ if(L()=='english')return 'Sorry, my server is busy right now. Please ask again after 10 seconds.';
+ if(L()=='hinglish')return 'Sorry, mera server abhi busy hai. 10 second baad phir poochho.';
+ return 'माफ़ करना, मेरा सर्वर अभी व्यस्त है। 10 सेकंड बाद फिर पूछो।';
+}
 let awaaz=null,timer=null;
 function saafKaro(t){return t.replace(/[*#`_]/g,'').replace(/\s+/g,' ').trim();}
 function rukGayi(){document.body.classList.remove('bolrahi');}
@@ -103,6 +108,22 @@ function creatorSawal(q){
  return /banaya|banai|bnaya|creator|created|malik|owner|maker|developer/.test(s)
  || /बनाया|बनाई|बनाए|निर्माता|मालिक|किसने बन/.test(q);
 }
+async function aiJawab(p){
+ let urls=[
+  'https://gen.pollinations.ai/text/'+encodeURIComponent(p),
+  'https://text.pollinations.ai/'+encodeURIComponent(p)+'?model=openai-fast',
+  'https://text.pollinations.ai/'+encodeURIComponent(p)
+ ];
+ for(let u of urls){
+  try{
+   let r=await fetch(u);
+   let t=saafKaro(await r.text());
+   if(t&&!t.startsWith('{')&&!/SERVICEUNAVAILABLE|status.*503|error/i.test(t))return t;
+  }catch(e){}
+  await new Promise(s=>setTimeout(s,1500));
+ }
+ return '';
+}
 async function send(){
  let q=document.getElementById('q').value.trim();
  if(!q)return;
@@ -116,14 +137,12 @@ async function send(){
  }else if(creatorSawal(q)){
   a=creatorJawab();
  }else{
-  try{
-   let bhasha=L()=='english'?'English me':L()=='hinglish'?'Roman Hinglish me':'देवनागरी हिंदी में';
-   let p='तुम KT AI हो, एक लड़की टीचर। अपने बनाने वाले का नाम बिल्कुल मत लो। जवाब '+bhasha+' सिर्फ 2 छोटी लाइन में दो। सवाल: '+q;
-   let r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(p)+'?model=openai-fast');
-   a=saafKaro(await r.text());
-   a=a.replace(/[^।.!?]*कान्हा[^।.!?]*[।.!?]/g,'').replace(/[^.!?]*Kanha[^.!?]*[.!?]/g,'').trim();
-   if(!a)a=intro();
-  }catch(e){a='इंटरनेट धीमा है, एक बार फिर पूछो।';}
+  let bhasha=L()=='english'?'English me':L()=='hinglish'?'Roman Hinglish me':'देवनागरी हिंदी में';
+  let p='तुम KT AI हो, एक लड़की टीचर। अपने बनाने वाले का नाम बिल्कुल मत लो। जवाब '+bhasha+' सिर्फ 2 छोटी लाइन में दो। सवाल: '+q;
+  a=await aiJawab(p);
+  if(!a)a=busyJawab();
+  a=a.replace(/[^।.!?]*कान्हा[^।.!?]*[।.!?]/g,'').replace(/[^.!?]*Kanha[^.!?]*[.!?]/g,'').trim();
+  if(!a)a=busyJawab();
  }
  jawabDo(a,wait);
 }
