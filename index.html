@@ -7,12 +7,13 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;color:#fff;height:100dvh;overflow:hidden;background:#020617}
-#bg{position:fixed;inset:-20px;background:url('IMG-20261226-WA0000.webp') center top/cover no-repeat;animation:saans 4s ease-in-out infinite}
-@keyframes saans{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.04) translateY(-8px)}}
-body.bolrahi #bg{animation:bolna .35s ease-in-out infinite alternate;filter:brightness(1.15)}
-@keyframes bolna{from{transform:scale(1.04)}to{transform:scale(1.07) translateY(-4px)}}
-.panel{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(5,15,35,.90);border:1px solid #38bdf8;border-radius:20px;padding:12px;transition:.3s}
-body.bolrahi .panel{box-shadow:0 0 25px #38bdf8}
+#bg{position:fixed;inset:-30px;background:url('IMG-20261226-WA0000.webp') center top/cover no-repeat;animation:hilna 3s ease-in-out infinite}
+@keyframes hilna{0%,100%{transform:scale(1.05) translate(0,0)}25%{transform:scale(1.09) translate(-10px,-14px)}50%{transform:scale(1.12) translate(0,-22px)}75%{transform:scale(1.09) translate(10px,-14px)}}
+body.bolrahi #bg{animation:bolna .3s ease-in-out infinite alternate;filter:brightness(1.2)}
+@keyframes bolna{from{transform:scale(1.1) translateY(0)}to{transform:scale(1.14) translateY(-10px)}}
+#lang{position:absolute;top:70px;right:10px;z-index:5;padding:10px;border-radius:20px;border:1px solid #38bdf8;background:rgba(5,15,35,.9);color:#fff;font-size:15px}
+.panel{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(5,15,35,.90);border:1px solid #38bdf8;border-radius:20px;padding:12px}
+body.bolrahi .panel{box-shadow:0 0 30px #38bdf8}
 #box{height:140px;overflow:auto}
 .msg{background:rgba(255,255,255,.14);margin:7px 0;padding:9px;border-radius:12px;line-height:1.5}
 .row{display:flex;gap:8px;margin-top:10px}
@@ -23,27 +24,44 @@ button{width:50px;height:50px;border:0;border-radius:50%;background:#2563eb;colo
 </head>
 <body>
 <div id="bg"></div>
+<select id="lang" onchange="localStorage.ktlang=this.value">
+<option value="hindi">हिंदी</option>
+<option value="hinglish">Hinglish</option>
+<option value="english">English</option>
+</select>
 <div class="panel">
 <div id="box">
-<div class="msg"><b>KT AI:</b> हेलो! मैं KT AI हूँ। मुझे सर कान्हा त्रिपाठी ने बनाया है।</div>
+<div class="msg"><b>KT AI:</b> हेलो! मैं KT AI हूँ, तुम्हारी दोस्त और टीचर।</div>
 </div>
 <div class="row">
 <input id="q" placeholder="Type your message...">
-<button class="spk" onclick="bolo('हेलो सर कान्हा त्रिपाठी, मैं KT AI हूँ।')">🔊</button>
+<button class="spk" onclick="bolo(intro())">🔊</button>
 <button class="mic" onclick="mic()">🎤</button>
 <button onclick="send()">➤</button>
 </div>
 </div>
 <script>
+document.getElementById('lang').value=localStorage.ktlang||'hinglish';
+function L(){return document.getElementById('lang').value;}
+function intro(){
+ if(L()=='english')return 'Hello! I am KT AI, your friendly teacher. What do you want to learn today?';
+ if(L()=='hinglish')return 'Hello! Main KT AI hoon, tumhari dost aur teacher. Batao, aaj kya seekhna hai?';
+ return 'हेलो! मैं KT AI हूँ, तुम्हारी दोस्त और टीचर। बताओ, आज क्या सीखना है?';
+}
+function creatorJawab(){
+ if(L()=='english')return 'I was created by Sir Kanha Tripathi. He is my owner and maker.';
+ if(L()=='hinglish')return 'Mujhe Sir Kanha Tripathi ne banaya hai. Wahi mere malik hain.';
+ return 'मुझे सर कान्हा त्रिपाठी ने बनाया है। वही मेरे मालिक और बनाने वाले हैं।';
+}
 let awaaz=null;
 function saafKaro(t){return t.replace(/[*#`_]/g,'').replace(/\s+/g,' ').trim();}
 function rukGayi(){document.body.classList.remove('bolrahi');}
 function phoneAwaaz(t){
  speechSynthesis.cancel();
  let u=new SpeechSynthesisUtterance(t);
- u.lang='hi-IN';u.pitch=1.5;u.rate=0.95;u.volume=1;
+ u.lang=L()=='english'?'en-IN':'hi-IN';u.pitch=1.5;u.rate=0.95;
  let v=speechSynthesis.getVoices();
- let ladki=v.find(x=>/female|zira|heera|priya|kajal/i.test(x.name))||v.find(x=>/hi/i.test(x.lang));
+ let ladki=v.find(x=>/female|zira|heera|priya|kajal/i.test(x.name));
  if(ladki)u.voice=ladki;
  u.onend=rukGayi;u.onerror=rukGayi;
  document.body.classList.add('bolrahi');
@@ -52,7 +70,8 @@ function phoneAwaaz(t){
 function bolo(t){
  let saaf=saafKaro(t).slice(0,180);
  if(awaaz)awaaz.pause();
- awaaz=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=hi&q='+encodeURIComponent(saaf));
+ let tl=L()=='english'?'en':'hi';
+ awaaz=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+tl+'&q='+encodeURIComponent(saaf));
  awaaz.onplay=()=>document.body.classList.add('bolrahi');
  awaaz.onended=rukGayi;
  awaaz.onerror=()=>phoneAwaaz(saaf);
@@ -62,8 +81,8 @@ function bolo(t){
 speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
 function creatorSawal(q){
  let s=q.toLowerCase();
- return /banaya|banai|bnaya|banaya hai|creator|created|malik|owner|maker|developer/.test(s)
- || /बनाया|बनाई|बनाए|निर्माता|मालिक|बनाने वाला|किसने बन/.test(q);
+ return /banaya|banai|bnaya|creator|created|malik|owner|maker|developer/.test(s)
+ || /बनाया|बनाई|बनाए|निर्माता|मालिक|किसने बन/.test(q);
 }
 async function send(){
  let q=document.getElementById('q').value.trim();
@@ -74,16 +93,18 @@ async function send(){
  box.scrollTop=box.scrollHeight;
  let chhota=q.toLowerCase().replace(/[!?.।]/g,'').trim();
  let a='';
- if(['hi','hii','hello','hey','namaste','namaskar','हाय','हेलो','नमस्ते'].includes(chhota)){
-  a='हेलो! मैं KT AI हूँ, तुम्हारी दोस्त और टीचर। मुझे सर कान्हा त्रिपाठी ने बनाया है। बताओ, आज क्या सीखना है?';
+ if(['hi','hii','hai','hello','hey','namaste','namaskar','हाय','हेलो','नमस्ते'].includes(chhota)){
+  a=intro();
  }else if(creatorSawal(q)){
-  a='मुझे सर कान्हा त्रिपाठी ने बनाया है। वही मेरे मालिक और बनाने वाले हैं।';
+  a=creatorJawab();
  }else{
   try{
-   let p='तुम KT AI हो। तुम्हें सिर्फ सर कान्हा त्रिपाठी ने बनाया है, कोई और नहीं। देवनागरी हिंदी में सिर्फ 2 छोटी लाइन में जवाब दो। सवाल: '+q;
+   let bhasha=L()=='english'?'English me':L()=='hinglish'?'Roman Hinglish me':'देवनागरी हिंदी में';
+   let p='तुम KT AI हो, एक लड़की टीचर। अपने बनाने वाले का नाम बिल्कुल मत लो, जब तक पूछा न जाए। जवाब '+bhasha+' सिर्फ 2 छोटी लाइन में दो। सवाल: '+q;
    let r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(p)+'?model=openai-fast');
    a=saafKaro(await r.text());
-   if(/बनाया|निर्माता/.test(a)&&!/कान्हा/.test(a))a='मुझे सर कान्हा त्रिपाठी ने बनाया है।';
+   a=a.replace(/[^।.!?]*कान्हा[^।.!?]*[।.!?]/g,'').replace(/[^.!?]*Kanha[^.!?]*[.!?]/g,'').trim();
+   if(!a)a=intro();
   }catch(e){a='इंटरनेट धीमा है, एक बार फिर पूछो।';}
  }
  document.getElementById('wait').innerHTML='<b>KT AI:</b> '+a;
@@ -93,7 +114,7 @@ async function send(){
 function mic(){
  let R=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!R){alert('Mic Chrome browser me chalega');return;}
- let r=new R();r.lang='hi-IN';
+ let r=new R();r.lang=L()=='english'?'en-IN':'hi-IN';
  r.onresult=e=>{document.getElementById('q').value=e.results[0][0].transcript;send();};
  r.start();
 }
