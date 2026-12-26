@@ -7,15 +7,14 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;color:#fff;height:100dvh;overflow:hidden;background:#020617}
-#bg{position:fixed;inset:-30px;background:url('IMG-20261226-WA0000.webp') center top/cover no-repeat;animation:hilna 3s ease-in-out infinite}
-@keyframes hilna{0%,100%{transform:scale(1.05) translate(0,0)}25%{transform:scale(1.09) translate(-10px,-14px)}50%{transform:scale(1.12) translate(0,-22px)}75%{transform:scale(1.09) translate(10px,-14px)}}
-body.bolrahi #bg{animation:bolna .3s ease-in-out infinite alternate;filter:brightness(1.2)}
-@keyframes bolna{from{transform:scale(1.1) translateY(0)}to{transform:scale(1.14) translateY(-10px)}}
+#bg{position:fixed;inset:0;background:url('IMG-20261226-WA0000.webp') center top/cover no-repeat;transform-origin:50% 32%}
+body.bolrahi #bg{animation:bolna .28s ease-in-out infinite alternate;filter:brightness(1.12)}
+@keyframes bolna{from{transform:scale(1.01)}to{transform:scale(1.045) translateY(-5px)}}
 #lang{position:absolute;top:70px;right:10px;z-index:5;padding:10px;border-radius:20px;border:1px solid #38bdf8;background:rgba(5,15,35,.9);color:#fff;font-size:15px}
-.panel{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(5,15,35,.90);border:1px solid #38bdf8;border-radius:20px;padding:12px}
+.panel{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(5,15,35,.92);border:1px solid #38bdf8;border-radius:20px;padding:12px}
 body.bolrahi .panel{box-shadow:0 0 30px #38bdf8}
-#box{height:140px;overflow:auto}
-.msg{background:rgba(255,255,255,.14);margin:7px 0;padding:9px;border-radius:12px;line-height:1.5}
+#box{height:260px;overflow:auto}
+.msg{background:rgba(255,255,255,.14);margin:7px 0;padding:10px;border-radius:12px;line-height:1.5;font-size:16px}
 .row{display:flex;gap:8px;margin-top:10px}
 input{flex:1;padding:14px;border-radius:25px;border:0;font-size:16px;min-width:0}
 button{width:50px;height:50px;border:0;border-radius:50%;background:#2563eb;color:#fff;font-size:19px;flex:none}
@@ -30,12 +29,10 @@ button{width:50px;height:50px;border:0;border-radius:50%;background:#2563eb;colo
 <option value="english">English</option>
 </select>
 <div class="panel">
-<div id="box">
-<div class="msg"><b>KT AI:</b> हेलो! मैं KT AI हूँ, तुम्हारी दोस्त और टीचर।</div>
-</div>
+<div id="box"></div>
 <div class="row">
 <input id="q" placeholder="Type your message...">
-<button class="spk" onclick="bolo(intro())">🔊</button>
+<button class="spk" onclick="jawabDo(intro())">🔊</button>
 <button class="mic" onclick="mic()">🎤</button>
 <button onclick="send()">➤</button>
 </div>
@@ -53,9 +50,17 @@ function creatorJawab(){
  if(L()=='hinglish')return 'Mujhe Sir Kanha Tripathi ne banaya hai. Wahi mere malik hain.';
  return 'मुझे सर कान्हा त्रिपाठी ने बनाया है। वही मेरे मालिक और बनाने वाले हैं।';
 }
-let awaaz=null;
+let awaaz=null,timer=null;
 function saafKaro(t){return t.replace(/[*#`_]/g,'').replace(/\s+/g,' ').trim();}
 function rukGayi(){document.body.classList.remove('bolrahi');}
+function nayaMsg(text){
+ let box=document.getElementById('box');
+ let el=document.createElement('div');
+ el.className='msg';el.textContent=text;
+ box.appendChild(el);
+ box.scrollTop=box.scrollHeight;
+ return el;
+}
 function phoneAwaaz(t){
  speechSynthesis.cancel();
  let u=new SpeechSynthesisUtterance(t);
@@ -79,6 +84,20 @@ function bolo(t){
  if(p)p.catch(()=>phoneAwaaz(saaf));
 }
 speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+function jawabDo(a,el){
+ let box=document.getElementById('box');
+ if(!el)el=nayaMsg('');
+ el.textContent='KT AI: ';
+ bolo(a);
+ let shabd=a.split(' '),i=0;
+ clearInterval(timer);
+ timer=setInterval(()=>{
+  i++;
+  el.textContent='KT AI: '+shabd.slice(0,i).join(' ');
+  box.scrollTop=box.scrollHeight;
+  if(i>=shabd.length){clearInterval(timer);el.textContent='KT AI: '+a;}
+ },220);
+}
 function creatorSawal(q){
  let s=q.toLowerCase();
  return /banaya|banai|bnaya|creator|created|malik|owner|maker|developer/.test(s)
@@ -87,10 +106,9 @@ function creatorSawal(q){
 async function send(){
  let q=document.getElementById('q').value.trim();
  if(!q)return;
- let box=document.getElementById('box');
- box.innerHTML+=`<div class="msg"><b>Tum:</b> ${q}</div><div class="msg" id="wait">KT AI सोच रही है...</div>`;
+ nayaMsg('Tum: '+q);
+ let wait=nayaMsg('KT AI सोच रही है...');
  document.getElementById('q').value='';
- box.scrollTop=box.scrollHeight;
  let chhota=q.toLowerCase().replace(/[!?.।]/g,'').trim();
  let a='';
  if(['hi','hii','hai','hello','hey','namaste','namaskar','हाय','हेलो','नमस्ते'].includes(chhota)){
@@ -100,16 +118,14 @@ async function send(){
  }else{
   try{
    let bhasha=L()=='english'?'English me':L()=='hinglish'?'Roman Hinglish me':'देवनागरी हिंदी में';
-   let p='तुम KT AI हो, एक लड़की टीचर। अपने बनाने वाले का नाम बिल्कुल मत लो, जब तक पूछा न जाए। जवाब '+bhasha+' सिर्फ 2 छोटी लाइन में दो। सवाल: '+q;
+   let p='तुम KT AI हो, एक लड़की टीचर। अपने बनाने वाले का नाम बिल्कुल मत लो। जवाब '+bhasha+' सिर्फ 2 छोटी लाइन में दो। सवाल: '+q;
    let r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(p)+'?model=openai-fast');
    a=saafKaro(await r.text());
    a=a.replace(/[^।.!?]*कान्हा[^।.!?]*[।.!?]/g,'').replace(/[^.!?]*Kanha[^.!?]*[.!?]/g,'').trim();
    if(!a)a=intro();
   }catch(e){a='इंटरनेट धीमा है, एक बार फिर पूछो।';}
  }
- document.getElementById('wait').innerHTML='<b>KT AI:</b> '+a;
- box.scrollTop=box.scrollHeight;
- bolo(a);
+ jawabDo(a,wait);
 }
 function mic(){
  let R=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -118,6 +134,7 @@ function mic(){
  r.onresult=e=>{document.getElementById('q').value=e.results[0][0].transcript;send();};
  r.start();
 }
+nayaMsg('KT AI: हेलो! मैं KT AI हूँ, तुम्हारी दोस्त और टीचर।');
 </script>
 </body>
 </html>
