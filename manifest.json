@@ -1,0 +1,9 @@
+{
+"name":"KT AI",
+"short_name":"KT AI",
+"start_url":"./index.html",
+"display":"standalone",
+"background_color":"#0b1220",
+"theme_color":"#0b1220",
+"icons":[{"src":"IMG-20261226-WA0000.webp","sizes":"512x512","type":"image/webp","purpose":"any"}]
+}
