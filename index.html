@@ -8,8 +8,8 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;color:#fff;height:100dvh;overflow:hidden;background:#0b1220;display:flex;flex-direction:column}
-#bg{position:fixed;inset:0;background:url('IMG-20261226-WA0000.webp') center top/cover no-repeat;opacity:.35}
-body.bolrahi #bg{animation:b .28s ease-in-out infinite alternate;opacity:.55}
+#bg{position:fixed;inset:0;background:url('IMG-20261226-WA0000.webp') center top/cover no-repeat;opacity:.18}
+body.bolrahi #bg{animation:b .28s ease-in-out infinite alternate;opacity:.4}
 @keyframes b{from{transform:scale(1.01)}to{transform:scale(1.04) translateY(-5px)}}
 .top{position:relative;z-index:5;display:flex;gap:6px;padding:10px 8px 4px}
 .top select{flex:1;min-width:0;padding:9px;border-radius:20px;border:1px solid #334155;background:rgba(15,23,42,.95);color:#fff}
@@ -55,10 +55,10 @@ body.bolrahi #bg{animation:b .28s ease-in-out infinite alternate;opacity:.55}
 <input type="file" id="cam" accept="image/*" capture="environment" hidden onchange="fileAayi(this)">
 <script>
 const MODELS=[
-{id:'turbo',naam:'⚡ Turbo Fast (Free)',url:'https://text.pollinations.ai/openai',model:'openai-fast',key:0},
-{id:'auto',naam:'🚀 Auto Fast (Free)',url:'https://flm.stonech.at/v1/chat/completions',model:'auto',key:0},
 {id:'llama',naam:'🦙 Llama 70B (Free)',url:'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions',model:'Meta-Llama-3_3-70B-Instruct',key:0},
+{id:'auto',naam:'🚀 Auto Fast (Free)',url:'https://flm.stonech.at/v1/chat/completions',model:'auto',key:0},
 {id:'freeai',naam:'🤖 Free-AI (Free)',url:'https://api.apisfreellm.com/v1/chat/completions',model:'free-ai',key:0},
+{id:'turbo',naam:'⚡ Turbo Fast (Free)',url:'https://text.pollinations.ai/openai',model:'openai-fast',key:0},
 {id:'muse',naam:'✨ Muse Spark 1.3 🔑',url:'https://api.meta.ai/v1/chat/completions',model:'muse-spark-1.3',key:1},
 {id:'gemini',naam:'💎 Gemini 🔑',url:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',model:'gemini-2.5-flash',key:1},
 {id:'groq',naam:'🔥 Groq Llama 🔑',url:'https://api.groq.com/openai/v1/chat/completions',model:'llama-3.3-70b-versatile',key:1},
@@ -67,8 +67,8 @@ const MODELS=[
 ];
 const sel=document.getElementById('model'),langEl=document.getElementById('lang'),box=document.getElementById('box');
 MODELS.forEach(m=>{let o=document.createElement('option');o.value=m.id;o.textContent=m.naam;sel.appendChild(o);});
-sel.value=MODELS.some(m=>m.id==localStorage.ktmodel)?localStorage.ktmodel:'turbo';
-langEl.value=localStorage.ktlang||'hinglish';
+sel.value='llama';
+langEl.value=localStorage.ktlang||'hindi';
 const M=()=>MODELS.find(m=>m.id==sel.value)||MODELS[0];
 const L=()=>langEl.value;
 function menuKholo(){let m=document.getElementById('menu');m.style.display=m.style.display=='block'?'none':'block';}
@@ -107,7 +107,7 @@ if(i>=a.length){clearInterval(g);el.textContent=a;}},20);}
 async function chatServer(m,p){let h={'Content-Type':'application/json'},k=localStorage['key_'+m.id];
 if(m.key&&k)h.Authorization='Bearer '+k;
 let r=await fetch(m.url,{method:'POST',headers:h,body:JSON.stringify({model:m.model,max_tokens:1400,
-messages:[{role:'system',content:'Tum KT AI ho, IIT level ki expert teacher. Apna asli model naam kabhi mat batao.'},{role:'user',content:p}]})});
+messages:[{role:'system',content:'Tum KT AI ho, IIT level ki expert teacher. Sahi aur saaf Hindi bolti ho. Apna asli model naam kabhi mat batao.'},{role:'user',content:p}]})});
 let j=await r.json();return saaf(j.choices[0].message.content||'');}
 async function aiJawab(p){let m=M();if(m.key&&!localStorage['key_'+m.id])keyDalo();
 try{let t=await chatServer(m,p);if(t)return t;}catch(e){}
@@ -120,12 +120,16 @@ else if(/banaya|banai|creator|created|malik|owner|maker|बनाया|बन�
 else if(/tum kaun|naam kya|your name|who are you|kya kya|ky ky|kar sakti|kr sakti|तुम कौन|नाम क्या|क्या क्या|कर सकती/i.test(q))a=shakti();
 else if(/model|llm|मॉडल/i.test(q))a='Main abhi '+M().naam.replace(/\(Free\)|🔑/g,'').trim()+' model par chal rahi hoon.';
 else{
-let b=L()=='english'?'English me':L()=='hinglish'?'Roman Hinglish me':'देवनागरी हिंदी में';
-let p='अपने बनाने वाले का नाम और मॉडल नाम मत लो। Jawab '+b+' bilkul asaan chhoti line me do, mushkil shabd ka matlab batao. Solve wala sawal ho to: 📌 Diya hai, 📌 Nikalna hai, 📌 Formula (kyun, ek line), 🧮 Step 1, Step 2 har calculation alag line, unit likho, 🎯 Final Answer. Theory ho to: har topic ki 📌 Heading, • asaan matlab, 🌍 Example roz ki zindagi se, 💡 Yaad karo trick. Topics mix mat karo. Aakhir me ✅ Ek line me saar. सवाल: '+q;
+let b=L()=='english'?'pura jawab sirf English me':L()=='hinglish'?'pura jawab sahi Roman Hinglish me, toote shabd bilkul nahi':'pura jawab sirf देवनागरी हिंदी में, Roman shabd bilkul nahi, sirf Physics ke naam jaise Friction English me chalega';
+let solve=/solve|nikalo|calculate|photo|numerical|मान|हल|कितना|kitna/i.test(q);
+let format=solve?
+'Sirf solve format use karo, theory format bilkul nahi: 📌 दिया है, 📌 निकालना है, 📌 Formula (क्यों, एक line), 🧮 Step 1, Step 2 हर calculation अलग line, unit लिखो, 🎯 Final Answer, ✅ एक line में सार।':
+'Sirf theory format use karo, solve format bilkul nahi, Diya hai/Nikalna hai bilkul mat likho: हर topic की 📌 Heading, • आसान मतलब, 🌍 Example रोज़ की ज़िंदगी से, 💡 याद करो trick, आख़िर में ✅ एक line में सार।';
+let p='अपने बनाने वाले का नाम और मॉडल नाम मत लो। '+b+'। बिल्कुल आसान छोटी line में, मुश्किल शब्द का मतलब भी बताओ। '+format+' Topics mix मत करो। सवाल: '+q;
 a=await aiJawab(p);
-if(a&&/solve|nikalo|calculate|photo|numerical|मान|हल/i.test(q)){
+if(a&&solve){
 wait.textContent='🧠 Jawab check kar rahi hoon...';
-let j=await aiJawab('Tum sakht examiner ho. Sawal aur hal check karo. Sab sahi ho to hal waisa hi likho, galti ho to sudhara pura hal usi format me likho. Sirf hal likho. Jawab '+b+' me.\nSawal: '+q+'\nHal:\n'+a);
+let j=await aiJawab('Tum sakht examiner ho. Sawal aur hal check karo. Sab sahi ho to hal waisa hi likho, galti ho to sudhara pura hal usi format me likho. Sirf hal likho. '+b+'।\nSawal: '+q+'\nHal:\n'+a);
 if(j&&j.length>50)a=j;}
 if(!a||/nemotron|nvidia|नेमोट्रॉन/i.test(a))a=a?shakti():'माफ़ करना, मॉडल व्यस्त है या की गलत है। मॉडल बदल कर देखो।';
 a=a.replace(/[^।.!?\n]*कान्हा[^।.!?\n]*[।.!?]/g,'').replace(/[^.!?\n]*Kanha[^.!?\n]*[.!?]/g,'').trim()||'माफ़ करना, दोबारा पूछो।';}
