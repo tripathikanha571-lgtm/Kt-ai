@@ -15,7 +15,7 @@ body.bolrahi #bg{animation:bolna .28s ease-in-out infinite alternate;opacity:.5}
 .top select{flex:1;min-width:0;padding:9px;border-radius:20px;border:1px solid #334155;background:rgba(15,23,42,.95);color:#fff;font-size:14px}
 .top button{width:42px;height:42px;border-radius:50%;border:1px solid #334155;background:rgba(15,23,42,.95);color:#fff;font-size:17px;flex:none}
 #box{position:relative;z-index:2;flex:1;overflow:auto;padding:14px 12px}
-.msg{display:flex;gap:8px;margin:14px 0;line-height:1.55;font-size:16px;max-width:92%}
+.msg{display:flex;gap:8px;margin:14px 0;line-height:1.6;font-size:16px;max-width:94%}
 .msg .gola{width:30px;height:30px;border-radius:50%;background:#2563eb;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold}
 .msg .text{padding:2px 0;white-space:pre-wrap;word-break:break-word}
 .msg.user{margin-left:auto;flex-direction:row-reverse}
@@ -37,7 +37,7 @@ body.bolrahi #bg{animation:bolna .28s ease-in-out infinite alternate;opacity:.5}
 <body>
 <div id="bg"></div>
 <div class="top">
-<button onclick="nayiChat()" title="New Chat">✏️</button>
+<button onclick="nayiChat()">✏️</button>
 <select id="model" onchange="localStorage.ktmodel=this.value"></select>
 <button onclick="keyDalo()">🔑</button>
 <select id="lang" onchange="localStorage.ktlang=this.value" style="flex:0 0 100px">
@@ -82,12 +82,13 @@ body.bolrahi #bg{animation:bolna .28s ease-in-out infinite alternate;opacity:.5}
 </div>
 <script>
 const MODELS=[
+ {id:'turbo',naam:'⚡ Turbo Fast (Free)',url:'https://text.pollinations.ai/openai',model:'openai-fast',key:false},
+ {id:'auto',naam:'🚀 Auto Fast (Free)',url:'https://flm.stonech.at/v1/chat/completions',model:'auto',key:false},
  {id:'llama',naam:'🦙 Llama 3.3 70B (Free)',url:'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions',model:'Meta-Llama-3_3-70B-Instruct',key:false},
  {id:'freeai',naam:'🤖 Free-AI (Free)',url:'https://api.apisfreellm.com/v1/chat/completions',model:'free-ai',key:false},
- {id:'auto',naam:'⚡ Auto Fast (Free)',url:'https://flm.stonech.at/v1/chat/completions',model:'auto',key:false},
  {id:'muse',naam:'✨ Muse Spark 1.3 🔑',url:'https://api.meta.ai/v1/chat/completions',model:'muse-spark-1.3',key:true},
  {id:'gemini',naam:'💎 Gemini 2.5 Flash 🔑',url:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',model:'gemini-2.5-flash',key:true},
- {id:'groq',naam:'🚀 Groq Llama 70B 🔑',url:'https://api.groq.com/openai/v1/chat/completions',model:'llama-3.3-70b-versatile',key:true},
+ {id:'groq',naam:'🔥 Groq Llama 70B 🔑',url:'https://api.groq.com/openai/v1/chat/completions',model:'llama-3.3-70b-versatile',key:true},
  {id:'deepseek',naam:'🐋 DeepSeek 🔑',url:'https://api.deepseek.com/chat/completions',model:'deepseek-chat',key:true},
  {id:'qwen',naam:'🌐 Qwen / OpenRouter 🔑',url:'https://openrouter.ai/api/v1/chat/completions',model:'qwen/qwen3-235b-a22b:free',key:true},
  {id:'mistral',naam:'🌪️ Mistral 🔑',url:'https://api.mistral.ai/v1/chat/completions',model:'mistral-small-latest',key:true},
@@ -95,7 +96,7 @@ const MODELS=[
 ];
 let sel=document.getElementById('model');
 MODELS.forEach(m=>{let o=document.createElement('option');o.value=m.id;o.textContent=m.naam;sel.appendChild(o);});
-sel.value=localStorage.ktmodel||'llama';
+sel.value=localStorage.ktmodel||'turbo';
 document.getElementById('lang').value=localStorage.ktlang||'hinglish';
 function M(){return MODELS.find(m=>m.id==sel.value)||MODELS[0];}
 function L(){return document.getElementById('lang').value;}
@@ -116,9 +117,9 @@ function intro(){
  return 'हेलो! मैं KT AI हूँ, तुम्हारी दोस्त और टीचर। बताओ, आज क्या सीखना है?';
 }
 function shakti(){
- if(L()=='english')return 'I can teach Physics, Maths and Engineering, read question photos, use camera, edit videos, and speak by voice.';
- if(L()=='hinglish')return 'Main Physics, Maths aur Engineering padha sakti hoon, sawal ki photo padh sakti hoon, camera se photo le sakti hoon, video edit kar sakti hoon aur bol ke jawab de sakti hoon.';
- return 'मैं Physics, Maths और Engineering पढ़ा सकती हूँ, सवाल की photo पढ़ सकती हूँ, camera से photo ले सकती हूँ, video edit कर सकती हूँ और बोल कर जवाब दे सकती हूँ।';
+ if(L()=='english')return '📌 What I can do\n• Teach Physics, Maths and Engineering\n• Read question photos and camera photos\n• Edit videos\n• Speak the full answer by voice';
+ if(L()=='hinglish')return '📌 Main kya kar sakti hoon\n• Physics, Maths aur Engineering padhana\n• Sawal ki photo aur camera photo padhna\n• Video edit karna\n• Pura jawab bol ke sunana';
+ return '📌 मैं क्या कर सकती हूँ\n• Physics, Maths और Engineering पढ़ाना\n• सवाल की photo और camera photo पढ़ना\n• Video edit करना\n• पूरा जवाब बोल कर सुनाना';
 }
 function creatorJawab(){
  if(L()=='english')return 'I was created by Sir Kanha Tripathi. He is my owner and maker.';
@@ -130,8 +131,11 @@ function busyJawab(){
  if(L()=='hinglish')return 'Sorry, ye model busy hai ya key galat hai. Key check karo ya model badal lo.';
  return 'माफ़ करना, ये मॉडल व्यस्त है या की गलत है। की देखो या मॉडल बदल लो।';
 }
-let awaaz=null,timer=null;
-function saafKaro(t){return t.replace(/[*#`_]/g,'').replace(/\s+/g,' ').trim();}
+let awaaz=null,bolnaBand=false;
+function saafKaro(t){
+ return t.replace(/\*\*/g,'').replace(/^#+\s*/gm,'📌 ')
+ .replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+}
 function rukGayi(){document.body.classList.remove('bolrahi');}
 function nayaMsg(text,kis){
  let box=document.getElementById('box');
@@ -143,40 +147,60 @@ function nayaMsg(text,kis){
  box.scrollTop=box.scrollHeight;
  return t;
 }
-function phoneAwaaz(t){
+function tukde(t){
+ let saaf=t.replace(/[📌•]/g,' ').replace(/\s+/g,' ').trim();
+ let hisse=[],baki=saaf;
+ while(baki.length>150){
+  let cut=baki.lastIndexOf('।',150);
+  if(cut<60)cut=baki.lastIndexOf('. ',150);
+  if(cut<60)cut=baki.lastIndexOf(' ',150);
+  if(cut<60)cut=150;
+  hisse.push(baki.slice(0,cut+1).trim());
+  baki=baki.slice(cut+1).trim();
+ }
+ if(baki)hisse.push(baki);
+ return hisse;
+}
+function phoneAwaaz(t,baad){
  speechSynthesis.cancel();
  let u=new SpeechSynthesisUtterance(t);
- u.lang=L()=='english'?'en-IN':'hi-IN';u.pitch=1.5;u.rate=0.95;
+ u.lang=L()=='english'?'en-IN':'hi-IN';u.pitch=1.5;u.rate=0.98;
  let v=speechSynthesis.getVoices();
  let ladki=v.find(x=>/female|zira|heera|priya|kajal/i.test(x.name));
  if(ladki)u.voice=ladki;
- u.onend=rukGayi;u.onerror=rukGayi;
+ u.onend=baad;u.onerror=baad;
  document.body.classList.add('bolrahi');
  speechSynthesis.speak(u);
 }
 function bolo(t){
- let saaf=saafKaro(t).slice(0,180);
+ bolnaBand=false;
  if(awaaz)awaaz.pause();
+ speechSynthesis.cancel();
+ let hisse=tukde(saafKaro(t)),i=0;
  let tl=L()=='english'?'en':'hi';
- awaaz=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+tl+'&q='+encodeURIComponent(saaf));
- awaaz.onplay=()=>document.body.classList.add('bolrahi');
- awaaz.onended=rukGayi;
- awaaz.onerror=()=>phoneAwaaz(saaf);
- let p=awaaz.play();
- if(p)p.catch(()=>phoneAwaaz(saaf));
+ function agla(){
+  if(bolnaBand||i>=hisse.length){rukGayi();return;}
+  awaaz=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+tl+'&q='+encodeURIComponent(hisse[i]));
+  i++;
+  awaaz.onplay=()=>document.body.classList.add('bolrahi');
+  awaaz.onended=agla;
+  awaaz.onerror=()=>phoneAwaaz(hisse[i-1],agla);
+  let p=awaaz.play();
+  if(p)p.catch(()=>phoneAwaaz(hisse[i-1],agla));
+ }
+ agla();
 }
 speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
 function jawabDo(a,el){
  let box=document.getElementById('box');
  if(!el)el=nayaMsg('','ai');
- el.textContent='';bolo(a);
- let shabd=a.split(' '),i=0;
- clearInterval(timer);
- timer=setInterval(()=>{
-  i++;el.textContent=shabd.slice(0,i).join(' ');
+ bolo(a);
+ let i=0;
+ let ghadi=setInterval(()=>{
+  i+=25;el.textContent=a.slice(0,i);
   box.scrollTop=box.scrollHeight;
-  if(i>=shabd.length){clearInterval(timer);el.textContent=a;}
- },180);
+  if(i>=a.length){clearInterval(ghadi);el.textContent=a;}
+ },20);
 }
 function creatorSawal(q){
  let s=q.toLowerCase();
@@ -193,7 +217,7 @@ async function chatServer(m,p){
  let k=localStorage['key_'+m.id];
  if(m.key&&k)h['Authorization']='Bearer '+k;
  let r=await fetch(m.url,{method:'POST',headers:h,
-  body:JSON.stringify({model:m.model,messages:[{role:'system',content:'Tum KT AI ho. Apna asli model naam kabhi mat batao.'},{role:'user',content:p}],max_tokens:700})});
+  body:JSON.stringify({model:m.model,messages:[{role:'system',content:'Tum KT AI ho. Apna asli model naam kabhi mat batao.'},{role:'user',content:p}],max_tokens:900})});
  let j=await r.json();
  return saafKaro(j.choices[0].message.content||'');
 }
@@ -219,16 +243,16 @@ async function sawalBhejo(q,wait){
   a='Main abhi '+M().naam.replace(/\(Free\)|🔑/g,'').trim()+' model par chal rahi hoon.';
  }else{
   let bhasha=L()=='english'?'English me':L()=='hinglish'?'Roman Hinglish me':'देवनागरी हिंदी में';
-  let lambai=/detail|explain|samjhao|समझाओ|विस्तार|photo|sawal/i.test(q)?'step by step details se':'sirf 2-3 chhoti line me';
-  let p='अपने बनाने वाले का नाम और अपना मॉडल नाम बिल्कुल मत लो। जवाब '+bhasha+' '+lambai+' आसान भाषा में दो। सवाल: '+q;
+  let p='अपने बनाने वाले का नाम और अपना मॉडल नाम बिल्कुल मत लो। जवाब '+bhasha+' आसान भाषा में इस format में दो: हर topic की अलग line में 📌 से शुरू करके Heading लिखो, उसके नीचे • से points लिखो, topics को mix mat karo, har heading ke baad khali line chhodo. Chhota sawal ho to 1 heading, bada sawal ho to 3-4 heading. सवाल: '+q;
   a=await aiJawab(p);
   if(!a||/nemotron|nvidia|नेमोट्रॉन|एनवीडिया/i.test(a))a=a?shakti():busyJawab();
-  a=a.replace(/[^।.!?]*कान्हा[^।.!?]*[।.!?]/g,'').replace(/[^.!?]*Kanha[^.!?]*[.!?]/g,'').trim();
+  a=a.replace(/[^।.!?\n]*कान्हा[^।.!?\n]*[।.!?]/g,'').replace(/[^.!?\n]*Kanha[^.!?\n]*[.!?]/g,'').trim();
   if(!a)a=busyJawab();
  }
  jawabDo(a,wait);
 }
 function send(){
+ bolnaBand=true;if(awaaz)awaaz.pause();speechSynthesis.cancel();rukGayi();
  let q=document.getElementById('q').value.trim();
  if(!q)return;
  nayaMsg(q,'user');
