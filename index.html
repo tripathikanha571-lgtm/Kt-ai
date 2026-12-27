@@ -67,19 +67,19 @@ const MODELS=[
 ];
 const sel=document.getElementById('model'),langEl=document.getElementById('lang'),box=document.getElementById('box');
 MODELS.forEach(m=>{let o=document.createElement('option');o.value=m.id;o.textContent=m.naam;sel.appendChild(o);});
-sel.value='llama';
-langEl.value=localStorage.ktlang||'hindi';
+sel.value='llama';langEl.value=localStorage.ktlang||'hindi';
 const M=()=>MODELS.find(m=>m.id==sel.value)||MODELS[0];
 const L=()=>langEl.value;
+let yaad=[];
 function menuKholo(){let m=document.getElementById('menu');m.style.display=m.style.display=='block'?'none':'block';}
 function menuBand(){document.getElementById('menu').style.display='none';}
-function nayiChat(){box.innerHTML='';nayaMsg(intro());}
+function nayiChat(){box.innerHTML='';yaad=[];nayaMsg(intro());}
 function keyDalo(){let m=M();if(!m.key)return alert(m.naam+' free hai, key nahi chahiye');
 let k=prompt(m.naam+' ki API key dalo. Key sirf phone me save hogi.',localStorage['key_'+m.id]||'');
 if(k===null)return;
 if(k.trim()){localStorage['key_'+m.id]=k.trim();alert('Key save ✅');}else delete localStorage['key_'+m.id];}
-function intro(){return L()=='english'?'Hello! I am KT AI, your friendly teacher. What do you want to learn today?':L()=='hinglish'?'Hello! Main KT AI hoon, tumhari dost aur teacher. Batao, aaj kya seekhna hai?':'हेलो! मैं KT AI हूँ, तुम्हारी दोस्त और टीचर। बताओ, आज क्या सीखना है?';}
-function shakti(){return '📌 मैं क्या कर सकती हूँ\n• Difficult Physics, Maths, Engineering सवाल step by step solve करना\n• Example के साथ आसान भाषा में समझाना\n• सवाल की photo और camera photo पढ़ना\n• पूरा जवाब बोल कर सुनाना';}
+function intro(){return L()=='english'?'Hello! I am KT AI. Ask me anything, I will answer everything.':L()=='hinglish'?'Hello! Main KT AI hoon. Kuch bhi poochho, sabka jawab dungi.':'हेलो! मैं KT AI हूँ। कुछ भी पूछो, सबका जवाब दूँगी।';}
+function shakti(){return '📌 मैं क्या कर सकती हूँ\n• हर subject के सवाल, difficult से difficult भी\n• Detail में बोलो तो detail, short बोलो तो short\n• सवाल की photo और camera photo पढ़ना\n• पूरा जवाब बोल कर सुनाना';}
 function creatorJawab(){return L()=='english'?'I was created by Sir Kanha Tripathi. He is my owner and maker.':L()=='hinglish'?'Mujhe Sir Kanha Tripathi ne banaya hai. Wahi mere malik hain.':'मुझे सर कान्हा त्रिपाठी ने बनाया है। वही मेरे मालिक और बनाने वाले हैं।';}
 let awaaz=null,band=false;
 const saaf=t=>t.replace(/\*\*/g,'').replace(/^#+\s*/gm,'📌 ').replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();
@@ -106,8 +106,8 @@ let g=setInterval(()=>{i+=25;el.textContent=a.slice(0,i);box.scrollTop=box.scrol
 if(i>=a.length){clearInterval(g);el.textContent=a;}},20);}
 async function chatServer(m,p){let h={'Content-Type':'application/json'},k=localStorage['key_'+m.id];
 if(m.key&&k)h.Authorization='Bearer '+k;
-let r=await fetch(m.url,{method:'POST',headers:h,body:JSON.stringify({model:m.model,max_tokens:1400,
-messages:[{role:'system',content:'Tum KT AI ho, IIT level ki expert teacher. Sahi aur saaf Hindi bolti ho. Apna asli model naam kabhi mat batao.'},{role:'user',content:p}]})});
+let r=await fetch(m.url,{method:'POST',headers:h,body:JSON.stringify({model:m.model,max_tokens:1800,
+messages:[{role:'system',content:'Tum KT AI ho, duniya ki sabse samajhdar teacher. Har sawal ka sahi exact jawab deti ho, koi sawal mana nahi karti. Pichli baat yaad rakhti ho.'},{role:'user',content:p}]})});
 let j=await r.json();return saaf(j.choices[0].message.content||'');}
 async function aiJawab(p){let m=M();if(m.key&&!localStorage['key_'+m.id])keyDalo();
 try{let t=await chatServer(m,p);if(t)return t;}catch(e){}
@@ -120,19 +120,26 @@ else if(/banaya|banai|creator|created|malik|owner|maker|बनाया|बन�
 else if(/tum kaun|naam kya|your name|who are you|kya kya|ky ky|kar sakti|kr sakti|तुम कौन|नाम क्या|क्या क्या|कर सकती/i.test(q))a=shakti();
 else if(/model|llm|मॉडल/i.test(q))a='Main abhi '+M().naam.replace(/\(Free\)|🔑/g,'').trim()+' model par chal rahi hoon.';
 else{
-let b=L()=='english'?'pura jawab sirf English me':L()=='hinglish'?'pura jawab sahi Roman Hinglish me, toote shabd bilkul nahi':'pura jawab sirf देवनागरी हिंदी में, Roman shabd bilkul nahi, sirf Physics ke naam jaise Friction English me chalega';
+let b=L()=='english'?'pura jawab sirf English me likho':L()=='hinglish'?'pura jawab sahi Roman Hinglish me likho':'pura jawab देवनागरी हिंदी में लिखो, subject ke naam English me chalega';
+let lambai=/detail|विस्तार|पूरा|pura|samjhao|समझाओ|explain/i.test(q)?
+'Pura detail me jawab do: har baat khol ke, example ke saath, kuch chhodo mat.':
+/short|chhota|छोटा|संक्षेप|ek line|एक line/i.test(q)?
+'Sirf short me jawab do: 2-3 line, seedhi baat.':
+'Medium jawab do: na bahut lamba, na bahut chhota, main baatein example ke saath.';
 let solve=/solve|nikalo|calculate|photo|numerical|मान|हल|कितना|kitna/i.test(q);
 let format=solve?
-'Sirf solve format use karo, theory format bilkul nahi: 📌 दिया है, 📌 निकालना है, 📌 Formula (क्यों, एक line), 🧮 Step 1, Step 2 हर calculation अलग line, unit लिखो, 🎯 Final Answer, ✅ एक line में सार।':
-'Sirf theory format use karo, solve format bilkul nahi, Diya hai/Nikalna hai bilkul mat likho: हर topic की 📌 Heading, • आसान मतलब, 🌍 Example रोज़ की ज़िंदगी से, 💡 याद करो trick, आख़िर में ✅ एक line में सार।';
-let p='अपने बनाने वाले का नाम और मॉडल नाम मत लो। '+b+'। बिल्कुल आसान छोटी line में, मुश्किल शब्द का मतलब भी बताओ। '+format+' Topics mix मत करो। सवाल: '+q;
+'Format: 📌 दिया है, 📌 निकालना है, 📌 Formula (क्यों, एक line), 🧮 Step 1, Step 2 हर calculation अलग line, unit लिखो, 🎯 Final Answer, ✅ एक line में सार।':
+'Format: pehli line me seedha jawab, phir har topic ki 📌 Heading, • asaan matlab, 🌍 Example, 💡 Yaad karo trick, aakhir me ✅ Ek line me saar.';
+let pichla=yaad.length?'Pichli baat-cheet:\n'+yaad.slice(-4).join('\n')+'\n\n':'';
+let p=pichla+'Student ka sawal: '+q+'\n\nIs sawal ka sahi exact jawab do, koi bhi subject ho. Jawab '+b+'। आसान छोटी line में, मुश्किल शब्द का मतलब भी बताओ। '+lambai+' '+format;
 a=await aiJawab(p);
 if(a&&solve){
 wait.textContent='🧠 Jawab check kar rahi hoon...';
-let j=await aiJawab('Tum sakht examiner ho. Sawal aur hal check karo. Sab sahi ho to hal waisa hi likho, galti ho to sudhara pura hal usi format me likho. Sirf hal likho. '+b+'।\nSawal: '+q+'\nHal:\n'+a);
+let j=await aiJawab('Sawal aur hal check karo. Sab sahi ho to hal waisa hi likho, galti ho to sudhara pura hal usi format me likho. Sirf hal likho. Jawab '+b+'।\nSawal: '+q+'\nHal:\n'+a);
 if(j&&j.length>50)a=j;}
-if(!a||/nemotron|nvidia|नेमोट्रॉन/i.test(a))a=a?shakti():'माफ़ करना, मॉडल व्यस्त है या की गलत है। मॉडल बदल कर देखो।';
-a=a.replace(/[^।.!?\n]*कान्हा[^।.!?\n]*[।.!?]/g,'').replace(/[^.!?\n]*Kanha[^.!?\n]*[.!?]/g,'').trim()||'माफ़ करना, दोबारा पूछो।';}
+if(!a||/nemotron|nvidia|नेमोट्रॉन/i.test(a))a=a?shakti():'माफ़ करना, मॉडल व्यस्त है। मॉडल बदल कर देखो।';
+a=a.trim()||'माफ़ करना, दोबारा पूछो।';}
+yaad.push('Student: '+q);yaad.push('KT AI: '+a.slice(0,400));
 jawabDo(a,wait);}
 function send(){band=true;if(awaaz)awaaz.pause();speechSynthesis.cancel();
 let q=document.getElementById('q').value.trim();if(!q)return;
