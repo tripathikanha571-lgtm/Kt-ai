@@ -164,6 +164,7 @@ if(!R)return alert('Mic Chrome me chalega');
 let r=new R();r.lang=L()=='english'?'en-IN':'hi-IN';
 r.onresult=e=>{document.getElementById('q').value=e.results[0][0].transcript;send();};r.start();}
 nayaMsg(intro());
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('Sw.js');
 </script>
 </body>
 </html>
