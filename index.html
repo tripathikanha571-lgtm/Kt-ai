@@ -117,9 +117,9 @@ function intro(){
  return 'हेलो! मैं KT AI हूँ, तुम्हारी दोस्त और टीचर। बताओ, आज क्या सीखना है?';
 }
 function shakti(){
- if(L()=='english')return '📌 What I can do\n• Teach Physics, Maths and Engineering\n• Read question photos and camera photos\n• Edit videos\n• Speak the full answer by voice';
- if(L()=='hinglish')return '📌 Main kya kar sakti hoon\n• Physics, Maths aur Engineering padhana\n• Sawal ki photo aur camera photo padhna\n• Video edit karna\n• Pura jawab bol ke sunana';
- return '📌 मैं क्या कर सकती हूँ\n• Physics, Maths और Engineering पढ़ाना\n• सवाल की photo और camera photo पढ़ना\n• Video edit करना\n• पूरा जवाब बोल कर सुनाना';
+ if(L()=='english')return '📌 What I can do\n• Solve difficult Physics, Maths, Engineering questions step by step\n• Read question photos and camera photos\n• Edit videos\n• Speak the full answer by voice';
+ if(L()=='hinglish')return '📌 Main kya kar sakti hoon\n• Difficult Physics, Maths, Engineering sawal step by step solve karna\n• Sawal ki photo aur camera photo padhna\n• Video edit karna\n• Pura jawab bol ke sunana';
+ return '📌 मैं क्या कर सकती हूँ\n• Difficult Physics, Maths, Engineering सवाल step by step solve करना\n• सवाल की photo और camera photo पढ़ना\n• Video edit करना\n• पूरा जवाब बोल कर सुनाना';
 }
 function creatorJawab(){
  if(L()=='english')return 'I was created by Sir Kanha Tripathi. He is my owner and maker.';
@@ -148,7 +148,7 @@ function nayaMsg(text,kis){
  return t;
 }
 function tukde(t){
- let saaf=t.replace(/[📌•]/g,' ').replace(/\s+/g,' ').trim();
+ let saaf=t.replace(/[📌•🌍💡✅🧮🎯]/g,' ').replace(/\s+/g,' ').trim();
  let hisse=[],baki=saaf;
  while(baki.length>150){
   let cut=baki.lastIndexOf('।',150);
@@ -159,187 +159,3 @@ function tukde(t){
   baki=baki.slice(cut+1).trim();
  }
  if(baki)hisse.push(baki);
- return hisse;
-}
-function phoneAwaaz(t,baad){
- speechSynthesis.cancel();
- let u=new SpeechSynthesisUtterance(t);
- u.lang=L()=='english'?'en-IN':'hi-IN';u.pitch=1.5;u.rate=0.98;
- let v=speechSynthesis.getVoices();
- let ladki=v.find(x=>/female|zira|heera|priya|kajal/i.test(x.name));
- if(ladki)u.voice=ladki;
- u.onend=baad;u.onerror=baad;
- document.body.classList.add('bolrahi');
- speechSynthesis.speak(u);
-}
-function bolo(t){
- bolnaBand=false;
- if(awaaz)awaaz.pause();
- speechSynthesis.cancel();
- let hisse=tukde(saafKaro(t)),i=0;
- let tl=L()=='english'?'en':'hi';
- function agla(){
-  if(bolnaBand||i>=hisse.length){rukGayi();return;}
-  awaaz=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+tl+'&q='+encodeURIComponent(hisse[i]));
-  i++;
-  awaaz.onplay=()=>document.body.classList.add('bolrahi');
-  awaaz.onended=agla;
-  awaaz.onerror=()=>phoneAwaaz(hisse[i-1],agla);
-  let p=awaaz.play();
-  if(p)p.catch(()=>phoneAwaaz(hisse[i-1],agla));
- }
- agla();
-}
-speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
-function jawabDo(a,el){
- let box=document.getElementById('box');
- if(!el)el=nayaMsg('','ai');
- bolo(a);
- let i=0;
- let ghadi=setInterval(()=>{
-  i+=25;el.textContent=a.slice(0,i);
-  box.scrollTop=box.scrollHeight;
-  if(i>=a.length){clearInterval(ghadi);el.textContent=a;}
- },20);
-}
-function creatorSawal(q){
- let s=q.toLowerCase();
- return /banaya|banai|bnaya|creator|created|malik|owner|maker|developer/.test(s)
- || /बनाया|बनाई|बनाए|निर्माता|मालिक|किसने बन/.test(q);
-}
-function pehchanSawal(q){
- let s=q.toLowerCase();
- return /tum kaun|tum kon|naam kya|name kya|your name|who are you|kya kya|ky ky|kar sakti|kr sakti|kar sakte/.test(s)
- || /तुम कौन|नाम क्या|क्या क्या|कर सकती|तुम्हारा नाम/.test(q);
-}
-async function chatServer(m,p){
- let h={'Content-Type':'application/json'};
- let k=localStorage['key_'+m.id];
- if(m.key&&k)h['Authorization']='Bearer '+k;
- let r=await fetch(m.url,{method:'POST',headers:h,
-  body:JSON.stringify({model:m.model,messages:[{role:'system',content:'Tum KT AI ho. Apna asli model naam kabhi mat batao.'},{role:'user',content:p}],max_tokens:900})});
- let j=await r.json();
- return saafKaro(j.choices[0].message.content||'');
-}
-async function aiJawab(p){
- let m=M();
- if(m.key&&!localStorage['key_'+m.id])keyDalo();
- try{let t=await chatServer(m,p);if(t)return t;}catch(e){}
- for(let f of MODELS.filter(x=>!x.key&&x.id!=m.id)){
-  try{let t=await chatServer(f,p);if(t)return t;}catch(e){}
- }
- return '';
-}
-async function sawalBhejo(q,wait){
- let chhota=q.toLowerCase().replace(/[!?.।]/g,'').trim();
- let a='';
- if(['hi','hii','hai','hello','hey','namaste','namaskar','हाय','हेलो','नमस्ते'].includes(chhota)){
-  a=intro();
- }else if(creatorSawal(q)){
-  a=creatorJawab();
- }else if(pehchanSawal(q)){
-  a=shakti();
- }else if(/model|llm|मॉडल/i.test(q)){
-  a='Main abhi '+M().naam.replace(/\(Free\)|🔑/g,'').trim()+' model par chal rahi hoon.';
- }else{
-  let bhasha=L()=='english'?'English me':L()=='hinglish'?'Roman Hinglish me':'देवनागरी हिंदी में';
-  let p='अपने बनाने वाले का नाम और अपना मॉडल नाम बिल्कुल मत लो। जवाब '+bhasha+' आसान भाषा में इस format में दो: हर topic की अलग line में 📌 से शुरू करके Heading लिखो, उसके नीचे • से points लिखो, topics को mix mat karo, har heading ke baad khali line chhodo. Chhota sawal ho to 1 heading, bada sawal ho to 3-4 heading. सवाल: '+q;
-  a=await aiJawab(p);
-  if(!a||/nemotron|nvidia|नेमोट्रॉन|एनवीडिया/i.test(a))a=a?shakti():busyJawab();
-  a=a.replace(/[^।.!?\n]*कान्हा[^।.!?\n]*[।.!?]/g,'').replace(/[^.!?\n]*Kanha[^.!?\n]*[.!?]/g,'').trim();
-  if(!a)a=busyJawab();
- }
- jawabDo(a,wait);
-}
-function send(){
- bolnaBand=true;if(awaaz)awaaz.pause();speechSynthesis.cancel();rukGayi();
- let q=document.getElementById('q').value.trim();
- if(!q)return;
- nayaMsg(q,'user');
- let wait=nayaMsg('KT AI सोच रही है...','ai');
- document.getElementById('q').value='';
- sawalBhejo(q,wait);
-}
-async function fileAayi(inp){
- let f=inp.files[0];if(!f)return;
- if(f.type.startsWith('image/')){
-  let el=nayaMsg('📷 Photo bheji','user');
-  let img=document.createElement('img');img.src=URL.createObjectURL(f);el.appendChild(img);
-  let wait=nayaMsg('KT AI photo padh rahi hai... pehli baar time lagega','ai');
-  try{
-   let r=await Tesseract.recognize(f,'eng+hin');
-   let text=saafKaro(r.data.text);
-   if(text.length<5){jawabDo('Photo me saaf likha nahi dikha. Paas se, roshni me dobara photo lo.',wait);return;}
-   wait.textContent='Photo padh li, jawab soch rahi hai...';
-   sawalBhejo('Photo me ye sawal likha hai, ise solve karo: '+text,wait);
-  }catch(e){jawabDo('Photo padh nahi payi. Dobara try karo ya sawal type kar do.',wait);}
- }else if(f.type=='text/plain'){
-  let text=await f.text();
-  nayaMsg('📄 '+f.name,'user');
-  let wait=nayaMsg('KT AI file padh rahi hai...','ai');
-  sawalBhejo('Is file ko samjhao: '+text.slice(0,3000),wait);
- }else{
-  jawabDo('Abhi photo aur text file chalti hai. PDF ki photo bhej do, main padh lungi.');
- }
- inp.value='';
-}
-function videoAaya(inp){
- let f=inp.files[0];if(!f)return;
- document.getElementById('vprev').src=URL.createObjectURL(f);
- document.getElementById('vedit').style.display='block';
- document.getElementById('vmsg').textContent='';
- inp.value='';
-}
-function filterLagao(){document.getElementById('vprev').style.filter=document.getElementById('vfilter').value;}
-async function videoBanao(){
- let v=document.getElementById('vprev'),msg=document.getElementById('vmsg');
- let start=+document.getElementById('vstart').value||0;
- let end=+document.getElementById('vend').value||v.duration;
- if(end<=start)end=v.duration;
- let speed=+document.getElementById('vspeed').value;
- let text=document.getElementById('vtext').value.trim();
- msg.textContent='Video ban raha hai... band mat karna.';
- let c=document.createElement('canvas');
- c.width=v.videoWidth||720;c.height=v.videoHeight||1280;
- let ctx=c.getContext('2d');
- let stream=c.captureStream(30);
- try{
-  let vs=v.captureStream?v.captureStream():v.mozCaptureStream();
-  vs.getAudioTracks().forEach(t=>stream.addTrack(t));
- }catch(e){}
- let rec=new MediaRecorder(stream,{mimeType:'video/webm'});
- let chunks=[];
- rec.ondataavailable=e=>chunks.push(e.data);
- rec.onstop=()=>{
-  let a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
-  a.download='KT-AI-video.webm';a.click();
-  msg.textContent='Ho gaya ✅ Video download ho gaya.';
- };
- v.currentTime=start;v.playbackRate=speed;
- await v.play();rec.start();
- function frame(){
-  if(v.currentTime>=end||v.ended){v.pause();rec.stop();return;}
-  ctx.filter=document.getElementById('vfilter').value;
-  ctx.drawImage(v,0,0,c.width,c.height);
-  if(text){
-   ctx.filter='none';ctx.font='bold '+(c.width/18)+'px Arial';
-   ctx.textAlign='center';ctx.fillStyle='white';
-   ctx.shadowColor='black';ctx.shadowBlur=8;
-   ctx.fillText(text,c.width/2,c.height-40);
-  }
-  requestAnimationFrame(frame);
- }
- frame();
-}
-function mic(){
- let R=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!R){alert('Mic Chrome browser me chalega');return;}
- let r=new R();r.lang=L()=='english'?'en-IN':'hi-IN';
- r.onresult=e=>{document.getElementById('q').value=e.results[0][0].transcript;send();};
- r.start();
-}
-nayaMsg(intro(),'ai');
-</script>
-</body>
-</html>
