@@ -660,5 +660,20 @@ document.querySelectorAll('button').forEach(function(b){
  }
 });
  </script>
+ <script>
+// Check karo naya code chala kya
+document.querySelectorAll('button').forEach(function(b){
+ if(b.textContent.includes('Key Lagao')){
+  b.textContent='🔑 Key Lagao ✓';
+  b.onclick=function(){
+   let k=prompt('Gemini key yahan paste karo');
+   if(k && k.trim().length>20){
+    localStorage.setItem('geminiKey',k.trim());
+    alert('Key lag gayi! Ab photo bhejo');
+   }
+  };
+ }
+});
+ </script>
 </body>
 </html>
