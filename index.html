@@ -340,6 +340,71 @@ window.fetch=async function(url,opts){
  }catch(err){}
  return puranaFetch(url,opts);
 };
+ // Speed + photo fix, dono ek sath
+function modelChuno(naam){
+ let els=[...document.querySelectorAll('div,button,span,li')]
+  .filter(e=>e.textContent.includes(naam));
+ els.sort((a,b)=>a.textContent.length-b.textContent.length);
+ if(els[0])els[0].click();
+}
+document.addEventListener('click',function(e){
+ if(e.target.textContent.trim()!=='↑')return;
+ if(document.body.dataset.owner)return;
+ let inp=document.querySelector('input,textarea');
+ let file=document.querySelector('input[type=file]');
+ let photoHai=(file && file.files && file.files.length>0) ||
+   document.querySelector('img[src^="blob:"]');
+ let q=inp?inp.value.toLowerCase():'';
+ if(photoHai || !q.trim()){
+  modelChuno('Llama 70B');
+ }else if(/code|coding|program|python|html|javascript/.test(q)){
+  modelChuno('Qwen Coder');
+ }else if(/[0-9]/.test(q)){
+  modelChuno('Auto Fast');
+ }else{
+  modelChuno('Turbo Fast');
+ }
+},true);
+
+// Jawab chhota rakho, taaki jaldi aaye
+let speedFetch=window.fetch;
+window.fetch=async function(url,opts){
+ try{
+  if(opts && opts.body && typeof opts.body==='string'){
+   let data=JSON.parse(opts.body);
+   if(data.messages){
+    data.messages.unshift({role:'system',content:'Jawab bahut chhota aur saaf do. Maths me zyada se zyada 6 line: Diya hai, Formula, Step 1, Step 2, Answer. Faltu baat bilkul mat likho.'});
+    opts.body=JSON.stringify(data);
+   }
+  }
+ }catch(err){}
+ return speedFetch(url,opts);
+};
+
+// Awaaz jaldi bole, lamba text chhota karke
+let puranaBolo=speechSynthesis.speak.bind(speechSynthesis);
+speechSynthesis.speak=function(u){
+ if(u.text && u.text.length>160){
+  u.text=u.text.split(/[।.!?]/).slice(0,2).join('. ')+'.';
+ }
+ u.rate=1.1;
+ puranaBolo(u);
+};
+let PuranaAudio=window.Audio;
+window.Audio=function(src){
+ if(src && src.includes('translate_tts')){
+  try{
+   let u=new URL(src);
+   let t=u.searchParams.get('q')||'';
+   if(t.length>160){
+    t=t.split(/[।.!?]/).slice(0,2).join('. ')+'.';
+    u.searchParams.set('q',t);
+    src=u.toString();
+   }
+  }catch(err){}
+ }
+ return new PuranaAudio(src);
+};
 </script>
 </body>
 </html>
