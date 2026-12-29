@@ -418,6 +418,16 @@ window.fetch=async function(url,opts){
  }catch(err){}
  return photoFetch(url,opts);
 };
+ // Photo ke liye Gemini, jo photo dekh sakta hai
+document.addEventListener('click',function(e){
+ if(e.target.textContent.trim()!=='↑')return;
+ let file=document.querySelector('input[type=file]');
+ let photoHai=(file && file.files && file.files.length>0) ||
+   document.querySelector('img[src^="blob:"]');
+ if(photoHai){
+  modelChuno('Gemini');
+ }
+},true);
 </script>
 </body>
 </html>
