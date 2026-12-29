@@ -216,6 +216,26 @@ r.onresult=e=>{document.getElementById('q').value=e.results[0][0].transcript;sen
 let shuru=chats.find(c=>c.id==localStorage.ktcur)||chats[0];
 if(shuru)chatKholo(shuru);else nayiChat();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('Sw.js');
+let installPrompt=null;
+let installBtn=document.createElement('button');
+installBtn.textContent='⬇ Install KT AI';
+installBtn.style.cssText='position:fixed;top:12px;left:12px;z-index:9999;padding:10px 14px;border-radius:20px;border:0;background:#16a34a;color:#fff;font-weight:bold;display:none';
+document.body.appendChild(installBtn);
+window.addEventListener('beforeinstallprompt',e=>{
+ e.preventDefault();
+ installPrompt=e;
+ installBtn.style.display='block';
+});
+installBtn.onclick=async()=>{
+ if(!installPrompt)return;
+ installPrompt.prompt();
+ await installPrompt.userChoice;
+ installBtn.style.display='none';
+ installPrompt=null;
+};
+window.addEventListener('appinstalled',()=>{
+ installBtn.style.display='none';
+});
 </script>
 </body>
 </html>
