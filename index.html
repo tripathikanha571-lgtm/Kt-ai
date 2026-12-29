@@ -236,6 +236,39 @@ installBtn.onclick=async()=>{
 window.addEventListener('appinstalled',()=>{
  installBtn.style.display='none';
 });
+ // Pencil ko New Chat banana
+document.querySelectorAll('button').forEach(b=>{
+ if(/✏|🖊|📝/.test(b.textContent)){
+  b.textContent='＋ New Chat';
+  b.style.width='auto';
+  b.style.padding='0 14px';
+  b.style.borderRadius='25px';
+  b.style.fontWeight='bold';
+  b.style.whiteSpace='nowrap';
+ }
+});
+
+// Model switch aur chaabi wala button chhupana
+let chhupaye=[];
+document.querySelectorAll('button,div,span').forEach(e=>{
+ let t=e.textContent.trim();
+ if(t==='🦙 Llama 70' || t==='Llama 70' || t==='🔑'){
+  e.style.display='none';
+  chhupaye.push(e);
+ }
+});
+
+// Sirf tumhare liye: chat me ktowner likh ke bhejo to switch dikhega
+document.addEventListener('click',function(e){
+ let inp=document.querySelector('input,textarea');
+ if(inp && inp.value.trim()==='ktowner' && e.target.textContent.trim()==='↑'){
+  e.stopPropagation();
+  e.preventDefault();
+  chhupaye.forEach(x=>x.style.display='');
+  inp.value='';
+  alert('Owner mode ON');
+ }
+},true);
 </script>
 </body>
 </html>
