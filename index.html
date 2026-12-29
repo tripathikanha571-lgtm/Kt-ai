@@ -741,5 +741,14 @@ window.fetch=async function(url,opts){
  return puranaFetch(url,opts);
 };
  </script>
+ <script>
+// Test: key hai ya nahi button par dikhao
+document.querySelectorAll('button').forEach(function(b){
+ if(b.textContent.includes('Key Lagao')){
+  let k=localStorage.getItem('geminiKey');
+  b.textContent=k ? '🔑 Key Hai ✓' : '🔑 Key Nahi Hai';
+ }
+});
+ </script>
 </body>
 </html>
