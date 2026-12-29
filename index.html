@@ -404,6 +404,19 @@ window.Audio=function(src){
   }catch(err){}
  }
  return new PuranaAudio(src);
+};// Photo galat padhe to andaza mat lagao
+let photoFetch=window.fetch;
+window.fetch=async function(url,opts){
+ try{
+  if(opts && opts.body && typeof opts.body==='string'){
+   let data=JSON.parse(opts.body);
+   if(data.messages){
+    data.messages.unshift({role:'system',content:'Agar sawal photo se padh ke aaya hai to jawab ki pehli line me likho: Maine ye padha hai, aur phir pura sawal jaisa padha waisa likho. Agar symbols, root, fraction ya limit saaf samajh nahi aa raha, ya sawal adhoora lag raha hai, to solve bilkul mat karo aur apne man se number mat banao. Bas bolo: Photo saaf nahi padh payi, please sawal type karke bhejo ya paas se saaf photo bhejo. Solve karne se pehle apna jawab check bhi karo.'});
+    opts.body=JSON.stringify(data);
+   }
+  }
+ }catch(err){}
+ return photoFetch(url,opts);
 };
 </script>
 </body>
