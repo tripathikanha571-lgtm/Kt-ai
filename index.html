@@ -578,5 +578,71 @@ keyBtn.onclick=function(){
 };
 document.body.appendChild(keyBtn);
 </script>
+ <script>
+// Photo seedha Gemini se solve + key button
+window.gemPhoto=null;
+document.addEventListener('change',function(e){
+ if(e.target.type==='file' && e.target.files && e.target.files[0]){
+  let fr=new FileReader();
+  fr.onload=()=>{window.gemPhoto=fr.result;};
+  fr.readAsDataURL(e.target.files[0]);
+ }
+},true);
+
+let kb=document.createElement('button');
+kb.textContent='🔑 Key Lagao';
+kb.style.cssText='position:fixed;top:70px;right:12px;z-index:100001;padding:8px 14px;border-radius:20px;border:none;background:#2563eb;color:#fff;font-size:14px';
+kb.onclick=function(){
+ let k=prompt('Gemini key yahan paste karo');
+ if(k && k.trim().startsWith('AIza')){
+  localStorage.setItem('geminiKey',k.trim());
+  alert('Key lag gayi! Ab photo bhejo');
+ }else if(k){
+  alert('Ye sahi key nahi hai, AIza se shuru honi chahiye');
+ }
+};
+document.body.appendChild(kb);
+
+document.addEventListener('click',async function(e){
+ if(e.target.textContent.trim()!=='↑')return;
+ if(!window.gemPhoto)return;
+ e.stopPropagation();
+ e.stopImmediatePropagation();
+ e.preventDefault();
+ let photo=window.gemPhoto;
+ window.gemPhoto=null;
+ let key=localStorage.getItem('geminiKey');
+ let box=document.querySelector('textarea,input[placeholder]');
+ let likha=box?box.value:'';
+ if(box)box.value='';
+ let dabba=document.createElement('div');
+ dabba.style.cssText='position:fixed;left:12px;right:12px;bottom:90px;max-height:65vh;overflow:auto;background:#0b1e3a;color:#fff;padding:16px;border-radius:16px;z-index:100000;font-size:16px;line-height:1.6;white-space:pre-wrap';
+ document.body.appendChild(dabba);
+ if(!key){
+  dabba.textContent='Pehle upar 🔑 Key Lagao button se Gemini key lagao, phir photo bhejo.';
+  return;
+ }
+ dabba.textContent='Photo dekh rahi hoon...';
+ try{
+  let r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+key,{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({contents:[{parts:[
+    {text:'User ne likha hai: '+likha+'. Photo me wahi maths sawal dhyaan se padho. Pehli line: Sawal: pura sawal. Phir book ki tarah solve karo: Diya hai, Formula, Step 1, Step 2, Final Answer. Hindi me samjhao, jaise teacher samjhata hai.'},
+    {inline_data:{mime_type:'image/jpeg',data:photo.split(',')[1]}}
+   ]}]})
+  });
+  let g=await r.json();
+  dabba.textContent=g.candidates[0].content.parts[0].text;
+ }catch(err){
+  dabba.textContent='Kuch gadbad hui. Key sahi hai kya check karo, phir dobara photo bhejo.';
+ }
+ let band=document.createElement('button');
+ band.textContent='Band karo ✕';
+ band.style.cssText='display:block;margin-top:12px;padding:8px 16px;border-radius:20px;border:none;background:#2563eb;color:#fff';
+ band.onclick=()=>dabba.remove();
+ dabba.appendChild(band);
+},true);
+ </script>
 </body>
 </html>
