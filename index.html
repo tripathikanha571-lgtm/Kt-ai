@@ -293,6 +293,53 @@ if(ncBtn){
   }
  });
 }
+ // Auto model: sawal dekh ke model apne aap badlega
+function modelChuno(naam){
+ let els=[...document.querySelectorAll('div,button,span,li')]
+  .filter(e=>e.textContent.includes(naam));
+ els.sort((a,b)=>a.textContent.length-b.textContent.length);
+ if(els[0])els[0].click();
+}
+document.addEventListener('click',function(e){
+ if(e.target.textContent.trim()!=='↑')return;
+ if(document.body.dataset.owner)return;
+ let inp=document.querySelector('input,textarea');
+ if(!inp)return;
+ let q=inp.value.toLowerCase();
+ if(/code|coding|program|python|html|javascript|app banao/.test(q)){
+  modelChuno('Qwen Coder');
+ }else if(/^(hi|hii|hello|hey|namaste|हाय|हेलो|नमस्ते)[!. ]*$/.test(q.trim())){
+  modelChuno('Llama 8B');
+ }else{
+  modelChuno('Llama 70B');
+ }
+},true);
+
+// Kisne banaya aur maths book jaisa, andar hi andar instruction
+let puranaFetch=window.fetch;
+window.fetch=async function(url,opts){
+ try{
+  if(opts && opts.body && typeof opts.body==='string'){
+   let data=JSON.parse(opts.body);
+   if(data.messages){
+    let aakhiri=[...data.messages].reverse().find(m=>m.role==='user');
+    let q=aakhiri?String(aakhiri.content):'';
+    let extra='';
+    if(/banaya|banai|creator|created|malik|owner|maker|बनाया|बनाई|मालिक|निर्माता/.test(q.toLowerCase())){
+     extra+=' Agar user pooch raha hai ki tumhe kisne banaya hai, to jawab me saaf bolo: Mujhe Sir Kanha Tripathi ne banaya hai. ';
+    }
+    if(/[0-9]/.test(q) && /[+\-*/=x×÷%]|solve|ganit|math|samikaran|equation|jod|ghata|guna|bhag/.test(q.toLowerCase())){
+     extra+=' Maths ka sawal hai. Book ki tarah solve karo: pehle Diya hai, phir Formula, phir Step 1, Step 2 karke har step alag line me, aakhir me Answer alag line me bada karke. Fraction ko a/b ki jagah saaf tarike se likho. Beech ke step chhodo mat. ';
+    }
+    if(extra){
+     data.messages.unshift({role:'system',content:extra});
+     opts.body=JSON.stringify(data);
+    }
+   }
+  }
+ }catch(err){}
+ return puranaFetch(url,opts);
+};
 </script>
 </body>
 </html>
