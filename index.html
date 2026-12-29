@@ -563,6 +563,20 @@ document.addEventListener('click',async function(e){
   dabba.textContent='Photo nahi padh payi. Dobara bhejo.';
  }
 },true);
+ // Gemini key lagane ka button
+let keyBtn=document.createElement('button');
+keyBtn.textContent='🔑 Key Lagao';
+keyBtn.style.cssText='position:fixed;top:70px;right:12px;z-index:100001;padding:8px 14px;border-radius:20px;border:none;background:#2563eb;color:#fff;font-size:14px';
+keyBtn.onclick=function(){
+ let k=prompt('Gemini key yahan paste karo');
+ if(k && k.trim().startsWith('AIza')){
+  localStorage.setItem('geminiKey',k.trim());
+  alert('Key lag gayi! Ab photo bhejo');
+ }else if(k){
+  alert('Ye sahi key nahi lag rahi, AIza se shuru honi chahiye');
+ }
+};
+document.body.appendChild(keyBtn);
 </script>
 </body>
 </html>
