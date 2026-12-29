@@ -269,6 +269,18 @@ document.addEventListener('click',function(e){
   alert('Owner mode ON');
  }
 },true);
+ // Model switch chhupana, dusri koshish
+document.querySelectorAll('button,div,span').forEach(e=>{
+ let t=e.textContent.trim();
+ if(t.includes('Llama 70') && !t.includes('70B') && t.length<25){
+  let upar=e;
+  while(upar.parentElement && upar.parentElement.textContent.trim().length<25){
+   upar=upar.parentElement;
+  }
+  upar.style.display='none';
+  if(!chhupaye.includes(upar))chhupaye.push(upar);
+ }
+});
 </script>
 </body>
 </html>
