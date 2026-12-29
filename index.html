@@ -428,6 +428,47 @@ document.addEventListener('click',function(e){
   modelChuno('Gemini');
  }
 },true);
+ // Photo seedha dekhne wale AI ko bhejo
+document.addEventListener('click',async function(e){
+ if(e.target.textContent.trim()!=='↑')return;
+ let img=document.querySelector('img[src^="blob:"]');
+ if(!img)return;
+ e.stopPropagation();
+ e.preventDefault();
+ let dabba=document.createElement('div');
+ dabba.style.cssText='position:fixed;left:12px;right:12px;bottom:90px;max-height:60vh;overflow:auto;background:#0b1e3a;color:#fff;padding:16px;border-radius:16px;z-index:99999;font-size:16px;line-height:1.6;white-space:pre-wrap';
+ dabba.textContent='Photo dekh rahi hoon...';
+ document.body.appendChild(dabba);
+ try{
+  let blob=await (await fetch(img.src)).blob();
+  let dataUrl=await new Promise(r=>{
+   let fr=new FileReader();
+   fr.onload=()=>r(fr.result);
+   fr.readAsDataURL(blob);
+  });
+  let res=await fetch('https://text.pollinations.ai/openai',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({
+    model:'openai',
+    messages:[{role:'user',content:[
+     {type:'text',text:'Photo me jo maths ka sawal hai use pehle sahi se padho. Pehli line me likho: Sawal: aur pura sawal. Phir book ki tarah solve karo: Diya hai, Formula, Step 1, Step 2, aakhir me Final Answer. Hindi me samjhao. Agar photo saaf nahi hai to andaza mat lagao, saaf photo maango.'},
+     {type:'image_url',image_url:{url:dataUrl}}
+    ]}]
+   })
+  });
+  let data=await res.json();
+  let jawab=data.choices[0].message.content;
+  dabba.textContent=jawab;
+  let band=document.createElement('button');
+  band.textContent='Band karo ✕';
+  band.style.cssText='display:block;margin-top:12px;padding:8px 16px;border-radius:20px;border:none;background:#2563eb;color:#fff';
+  band.onclick=()=>dabba.remove();
+  dabba.appendChild(band);
+ }catch(err){
+  dabba.textContent='Photo nahi padh payi. Internet check karke dobara bhejo, ya sawal type karke bhejo.';
+ }
+},true);
 </script>
 </body>
 </html>
