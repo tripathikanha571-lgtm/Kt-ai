@@ -281,6 +281,18 @@ document.querySelectorAll('button,div,span').forEach(e=>{
   if(!chhupaye.includes(upar))chhupaye.push(upar);
  }
 });
+ // Model wala dabba, New Chat ke bagal se gayab
+let ncBtn=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('New Chat'));
+if(ncBtn){
+ let bar=ncBtn.parentElement;
+ [...bar.children].forEach(c=>{
+  let t=c.textContent.trim();
+  if(c!==ncBtn && t && !t.includes('हिंदी') && !t.includes('☰')){
+   c.style.display='none';
+   if(!chhupaye.includes(c))chhupaye.push(c);
+  }
+ });
+}
 </script>
 </body>
 </html>
