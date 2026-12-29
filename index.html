@@ -644,5 +644,21 @@ document.addEventListener('click',async function(e){
  dabba.appendChild(band);
 },true);
  </script>
+ <script>
+// Key check theek karo, nayi key bhi chalegi
+document.querySelectorAll('button').forEach(function(b){
+ if(b.textContent.includes('Key Lagao')){
+  b.onclick=function(){
+   let k=prompt('Gemini key yahan paste karo');
+   if(k && k.trim().length>20){
+    localStorage.setItem('geminiKey',k.trim());
+    alert('Key lag gayi! Ab photo bhejo');
+   }else if(k){
+    alert('Key adhoori lag rahi hai, poori copy karke paste karo');
+   }
+  };
+ }
+});
+ </script>
 </body>
 </html>
