@@ -515,6 +515,54 @@ document.addEventListener('click',async function(e){
   dabba.textContent='Photo nahi padh payi. Dobara bhejo, ya sawal type karke bhejo.';
  }
 },true);
+ // Photo select hote hi pakad lo
+window.meriPhoto=null;
+document.addEventListener('change',function(e){
+ if(e.target.type==='file' && e.target.files && e.target.files[0]){
+  let fr=new FileReader();
+  fr.onload=()=>{window.meriPhoto=fr.result;};
+  fr.readAsDataURL(e.target.files[0]);
+ }
+},true);
+
+document.addEventListener('click',async function(e){
+ if(e.target.textContent.trim()!=='↑')return;
+ if(!window.meriPhoto)return;
+ e.stopPropagation();
+ e.stopImmediatePropagation();
+ e.preventDefault();
+ let photo=window.meriPhoto;
+ window.meriPhoto=null;
+ let box=document.querySelector('input[placeholder],textarea');
+ let likha=box?box.value:'';
+ if(box)box.value='';
+ let dabba=document.createElement('div');
+ dabba.style.cssText='position:fixed;left:12px;right:12px;bottom:90px;max-height:65vh;overflow:auto;background:#0b1e3a;color:#fff;padding:16px;border-radius:16px;z-index:100000;font-size:16px;line-height:1.6;white-space:pre-wrap';
+ dabba.textContent='Photo dekh rahi hoon...';
+ document.body.appendChild(dabba);
+ try{
+  let res=await fetch('https://text.pollinations.ai/openai',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({
+    model:'openai-large',
+    messages:[{role:'user',content:[
+     {type:'text',text:'User ne likha hai: '+likha+'. Photo me wahi wala maths sawal pehle dhyaan se padho, ank andaze se mat padho. Pehli line: Sawal: pura sawal. Phir book ki tarah solve karo: Diya hai, Formula, Step 1, Step 2, Final Answer. Hindi me samjhao. Sawal saaf na padh pao to andaza mat lagao, saaf photo maango.'},
+     {type:'image_url',image_url:{url:photo}}
+    ]}]
+   })
+  });
+  let data=await res.json();
+  dabba.textContent=data.choices[0].message.content;
+  let band=document.createElement('button');
+  band.textContent='Band karo ✕';
+  band.style.cssText='display:block;margin-top:12px;padding:8px 16px;border-radius:20px;border:none;background:#2563eb;color:#fff';
+  band.onclick=()=>dabba.remove();
+  dabba.appendChild(band);
+ }catch(err){
+  dabba.textContent='Photo nahi padh payi. Dobara bhejo.';
+ }
+},true);
 </script>
 </body>
 </html>
