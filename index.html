@@ -750,5 +750,35 @@ document.querySelectorAll('button').forEach(function(b){
  }
 });
  </script>
+ <script>
+// Gemini photo, naye naam ke saath
+let asaliFetch123=window.fetch;
+window.fetch=async function(url,opts){
+ try{
+  if(typeof url==='string' && url.includes('pollinations') && opts && opts.body && opts.body.includes('image_url')){
+   let data=JSON.parse(opts.body);
+   let hissa=data.messages[0].content;
+   let photo=hissa.find(h=>h.type==='image_url').image_url.url;
+   let sawal=hissa.find(h=>h.type==='text').text;
+   let key=localStorage.getItem('geminiKey');
+   let sirfPhoto=photo.substring(photo.indexOf(",")+1);
+   let r=await asaliFetch123('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+key,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({contents:[{parts:[
+     {text:sawal},
+     {inline_data:{mime_type:'image/jpeg',data:sirfPhoto}}
+    ]}]})
+   });
+   let g=await r.json();
+   let jawab=g.candidates ? g.candidates[0].content.parts[0].text : 'Gemini ne mana kiya: '+JSON.stringify(g).substring(0,300);
+   return new Response(JSON.stringify({choices:[{message:{content:jawab}}]}),{headers:{'Content-Type':'application/json'}});
+  }
+ }catch(err){
+  return new Response(JSON.stringify({choices:[{message:{content:'Galti: '+err.message}}]}),{headers:{'Content-Type':'application/json'}});
+ }
+ return asaliFetch123(url,opts);
+};
+ </script>
 </body>
 </html>
