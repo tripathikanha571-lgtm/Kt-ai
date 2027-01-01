@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Air Sword</title>
+<style>
+body{margin:0;background:#111;color:#fff;text-align:center;font-family:sans-serif;overflow:hidden}
+canvas{background:linear-gradient(#1a2a6c,#b21f1f,#fdbb2d);display:block;margin:auto;max-width:100vw}
+button{background:#00c853;color:#fff;border:none;padding:14px 26px;font-size:18px;border-radius:30px;margin:8px}
+video{display:none}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+</head>
+<body>
+<h3>🗡️ Air Sword | Score: <span id="s">0</span> | ❤️ <span id="life">3</span></h3>
+<canvas id="c" width="360" height="500"></canvas>
+<button onclick="startCam()">📷 Camera Chalu Karo</button>
+<p>Camera ke saamne haath rakho, ungli ghumao.<br>🍉 Phal kaato, 💣 bomb se bacho.</p>
+<video id="v" playsinline></video>
+
+<script>
+let cv=document.getElementById('c'),x=cv.getContext('2d');
+let sword={x:180,y:250,px:180,py:250},trail=[],fruits=[];
+let score=0,life=3,over=false;
+
+setInterval(()=>{
+  if(over)return;
+  let list=['🍉','🍎','🍊','🍌','🥭','💣'];
+  fruits.push({
+    x:40+Math.random()*280,y:530,
+    vx:(Math.random()-0.5)*3,vy:-(9+Math.random()*4),
+    t:list[Math.floor(Math.random()*list.length)],cut:false
+  });
+},900);
+
+function loop(){
+  x.clearRect(0,0,360,500);
+
+  trail.push({x:sword.x,y:sword.y});
+  if(trail.length>14)trail.shift();
+  x.beginPath();
+  trail.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));
+  x.strokeStyle='cyan';x.lineWidth=5;x.lineCap='round';x.stroke();
+
+  x.font='44px serif';
+  x.fillText('🗡️',sword.x-20,sword.y+15);
+
+  let speed=Math.hypot(sword.x-sword.px,sword.y-sword.py);
+  sword.px=sword.x;sword.py=sword.y;
+
+  fruits.forEach(f=>{
+    f.x+=f.vx;f.y+=f.vy;f.vy+=0.28;
+    x.font='46px serif';x.fillText(f.cut?'💥':f.t,f.x-22,f.y+15);
+
+    if(!f.cut && speed>7 && Math.hypot(f.x-sword.x,f.y-sword.y)<48){
+      f.cut=true;
+      if(f.t=='💣'){
+        life--;document.getElementById('life').innerText=life;
+        if(life<=0&&!over){over=true;alert('Game Over! Score: '+score);location.reload();}
+      }else{
+        score+=10;document.getElementById('s').innerText=score;
+      }
+    }
+    if(!f.cut && f.y>540 && f.t!='💣'){
+      f.cut=true;life--;document.getElementById('life').innerText=life;
+      if(life<=0&&!over){over=true;alert('Game Over! Score: '+score);location.reload();}
+    }
+  });
+  fruits=fruits.filter(f=>f.y<580);
+  requestAnimationFrame(loop);
+}
+loop();
+
+// Ungli se bhi chalega, testing ke liye
+cv.ontouchmove=e=>{
+  e.preventDefault();
+  let r=cv.getBoundingClientRect(),t=e.touches[0];
+  sword.x=(t.clientX-r.left)*360/r.width;
+  sword.y=(t.clientY-r.top)*500/r.height;
+};
+
+async function startCam(){
+  const video=document.getElementById('v');
+  const hands=new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`});
+  hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:0.6,minTrackingConfidence:0.6});
+  hands.onResults(res=>{
+    if(res.multiHandLandmarks && res.multiHandLandmarks[0]){
+      let tip=res.multiHandLandmarks[0][8]; // ungli ka sira
+      sword.x=(1-tip.x)*360;  // ulta, taaki aaine jaisa lage
+      sword.y=tip.y*500;
+    }
+  });
+  const cam=new Camera(video,{
+    onFrame:async()=>{await hands.send({image:video})},
+    width:480,height:360,facingMode:'user'
+  });
+  cam.start();
+  alert('Camera chalu! Ab hawa me ungli ghumao 🖐️');
+}
+</script>
+</body>
+</html>
